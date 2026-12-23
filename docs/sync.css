@@ -63,3 +63,46 @@ dialog.sync-dialog {
   [data-sync] button.sync-pill {gap:6px;padding:7px 9px}
   [data-sync] .sync-pill span {max-width:86px}
 }
+
+/* Offline lessons */
+header button.offline-open {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;min-width:32px;
+  padding:0 3px;color:#625b7c;font:570 14px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  background:transparent;border:0;border-radius:10px;white-space:nowrap;cursor:pointer
+}
+header button.offline-open:hover {background:#f2effe;color:#543bc3}
+dialog.offline-dialog {width:min(434px,calc(100vw - 28px))}
+.offline-dialog [hidden] {display:none!important}
+.offline-dialog .offline-tabs {display:flex;gap:4px;padding:4px;background:#f2effd;border-radius:14px;margin:17px 0 14px}
+.offline-dialog .offline-tabs button {
+  flex:1;justify-content:center;border:0;background:transparent;color:#625e73;border-radius:11px;
+  font:inherit;font-weight:650;cursor:pointer;padding:7px
+}
+.offline-dialog .offline-tabs [aria-pressed=true] {background:white;color:#583bca;box-shadow:0 2px 6px #29214e12}
+.offline-dialog section {display:block;padding:0;margin:0}
+.offline-dialog section+section {border-top:1px solid #e8e5f2;padding-top:16px;margin-top:8px}
+.offline-dialog section h3 {font-size:16px;line-height:1.55;padding:0;margin:0 0 4px;color:#272440}
+.offline-dialog .sync-body p {font-size:14px}
+.offline-dialog .sync-body .offline-state {color:#007968;font-size:14px;font-weight:550;margin-bottom:4px}
+.offline-dialog .sync-body .offline-state.sync-error {color:#963d27}
+.offline-dialog section .sync-btn {margin-top:11px}
+.offline-dialog .offline-link,.offline-dialog .offline-delete {
+  display:block;margin:10px auto 0;border:none;background:none;cursor:pointer;text-align:center;text-decoration:underline;
+  text-underline-offset:3px;font-size:14px;font-weight:550;color:#5843bf
+}
+.offline-dialog .offline-delete {color:#696287;margin:0 auto;padding:7px}
+.offline-dialog progress {width:100%;height:8px;accent-color:#008373}
+@media (max-width:1250px) {
+  body:not([data-course=home]) .offline-open span {display:none}
+}
+@media (max-width:515px) {
+  .offline-open span {display:none}
+  header button.offline-open {min-width:30px}
+  [data-course=home] .top .account-tools {gap:3px}
+}
+@media (max-width:410px) {
+  [data-course=home] [data-sync] .sync-pill span {display:none}
+  [data-course=home] [data-sync] .sync-pill {padding:8px}
+  [data-course=kk] .account-tools .headBtn {gap:3px;padding:7px}
+  [data-course=kk] .account-tools .headBtn svg {display:none}
+}

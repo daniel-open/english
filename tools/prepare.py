@@ -6,6 +6,11 @@ import json
 from pathlib import Path
 import re
 
+if __package__:
+    from .offline import package
+else:
+    from offline import package
+
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 HOME = '''<div class="course-brand">
 <a class="course-back" href="../" aria-label="返回学习首页" title="返回学习首页">
@@ -142,6 +147,8 @@ def add_comparisons(text, embedded=False):
 
 def pack(text, kind):
     kk = kind == "kk"
+    if not kk:
+        text = add_comparisons(text, embedded=True)
     directory = DOCS / kind
     clips, begin, end = read_var(text, "AUDIO" if kk else "B")
     copy = text[:begin] + "@@audio@@" + text[end:]
@@ -224,6 +231,7 @@ def pack(text, kind):
             "// Generated with the word lesson by tools/prepare.py\n"
             f"export const catalog = {json.dumps(counts)};\n", encoding="utf-8"
         )
+    package(text, kind, clips, directory)
     print(kind, len(clips), "references,", len(files), "audio files,", len(copy.encode()), "HTML bytes")
 
 

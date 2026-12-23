@@ -1,3 +1,4 @@
+import {offlineMenu} from './offline.mjs';
 import {session,authKey,endpoint,login,logout,finishLogin,loginReturn} from './cloud.mjs';
 import {createStore} from './store.mjs';
 import {catalog} from './catalog.mjs';
@@ -42,6 +43,7 @@ document.body.append(dialog);
 const github='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.1.79-.25.79-.56v-2.18c-3.22.7-3.9-1.37-3.9-1.37-.52-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.2 1.77 1.2 1.04 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.57-.29-5.28-1.28-5.28-5.73 0-1.27.46-2.3 1.2-3.12-.12-.29-.52-1.48.12-3.08 0 0 .98-.31 3.19 1.19a11.1 11.1 0 0 1 5.82 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08a4.49 4.49 0 0 1 1.2 3.12c0 4.46-2.7 5.43-5.29 5.72.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>';
 mount.innerHTML='<button class="sync-pill" type="button" aria-haspopup="dialog">'+github+'<span></span><i hidden></i></button>';
 const trigger=mount.querySelector('button');
+offlineMenu(mount,kind,catalog);
 trigger.querySelector('span').textContent=owner?username:'GitHub 登录';
 trigger.querySelector('i').hidden=!owner;
 function status(text,problem=false){
