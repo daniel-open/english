@@ -25,8 +25,17 @@ const validMark = m=>m && ['k','m','n'].includes(m.s) && index(m.lv,7)
   && Number.isSafeInteger(m.d) && Number.isSafeInteger(m.due);
 // Notes use one cell per entry. Alphabetic keys and tuples also round-trip
 // through the older clients' key filter and canonical comparison.
+// Optional source = [section key, text offset, excerpt, sense, verb form].
+// The excerpt is separate from the editable text and travels in the same cell.
+function isSource(a){
+  return Array.isArray(a) && a.length===5 && typeof a[0]==='string' &&
+    /^[a-z]{2,12}(:[0-9]{1,6}){0,2}$/.test(a[0]) && index(a[1],100000) &&
+    typeof a[2]==='string' && a[2].length<=2000 && !!a[2].trim() && !a[2].includes('\0') &&
+    index(a[3],100) && (a[4]===-1 || index(a[4],8));
+}
 function isNote(key,value){
-  return /^note[a-z]{20}$/.test(key) && Array.isArray(value) && value.length===3 &&
+  return /^note[a-z]{20}$/.test(key) && Array.isArray(value) &&
+    (value.length===3 || (value.length===4 && isSource(value[3]))) &&
     index(value[0],catalog.words) && Number.isSafeInteger(value[1]) && value[1]>0 &&
     value[1]<=8640000000000000 && typeof value[2]==='string' && value[2].length<=2000 &&
     value[2].trim()!=='' && !value[2].includes('\0');

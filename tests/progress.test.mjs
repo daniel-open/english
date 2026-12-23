@@ -177,6 +177,22 @@ test('independent notes on the same word survive merges, edits, deletion and pre
   assert.deepEqual(unpack('words',{[b]:[99,[1,0,'bad']]}),blank('words'));
 });
 
+test('one selected passage can have independent comments alongside unlinked notes',()=>{
+  const [a,b,c]=['a','b','c'].map(k=>'note'+k.repeat(20));
+  const pos=['en:156:0',5,'someone on our staff',0,-1];
+  const old=[25,100,'原笔记'], first=[25,101,'**staff**',pos], next=[25,102,'另一条',pos];
+  const initial=adopt('words',{}, {notes:{[a]:old,[b]:first}},101);
+  const merged=combine(initial,adopt('words',{}, {notes:{[c]:next}},102));
+  const data=unpack('words',JSON.parse(JSON.stringify(merged)));
+  assert.deepEqual(data.notes,{[a]:old,[b]:first,[c]:next});
+  const revised={...data,notes:{[a]:old,[b]:[25,101,'修改',pos]}};
+  const edits=edit('words',merged,flatten('words',data),revised,103);
+  assert.deepEqual(unpack('words',combine(edits,initial)),revised);
+  for(const invalid of [null,{},[],['<img>',0,'en',0,-1],['en',-1,'a',0,-1],['en',0,'',0,1],['en',0,'a',0,99]]){
+    assert.deepEqual(flatten('words',{notes:{[b]:[25,101,'a',invalid]}}),{});
+  }
+});
+
 test('a guest with only notes must opt in before any account receives them',()=>{
   const storage=memory(), key='note'+'x'.repeat(20);
   const local={...blank('words'),notes:{[key]:[736,100,'during my college years']}};

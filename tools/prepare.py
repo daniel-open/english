@@ -158,9 +158,22 @@ def add_comparisons(text, embedded=False):
         text = once(text, text[start:text.index("\n", start)], "case 'star':toggleFavorite(i,button);break;")
     if ".side-links button,.eye-btn" in text:
         text = once(text, ".side-links button,.eye-btn", ".side-links button,[data-x=star],.eye-btn")
+    if "notebook.capture()" in text:
+        # Older single-file lessons rebuilt the inline editor on every word.
+        text = once(text, " const cursor=notebook.capture();\n", "")
+        text = once(text, "notebook.restore(cursor);", "notebook.restore();")
+        start = text.index(" if(e.target.closest('.notes-panel')){")
+        end = text.index(" if(e.ctrlKey||e.altKey||e.metaKey", start)
+        text = text[:start] + " if(e.target.closest('.notes-panel,.comment-pin,.comment-editor'))return;\n" + text[end:]
+        text = once(text, "btn.setAttribute('aria-label',usageLabel(btn));",
+                    "btn.setAttribute('aria-label',usageLabel(btn));\n annotations.schedule();")
+        text = once(text, "badges.join('')", "badges.join(' ')")
+        text = text.replace("每个词都可以记多条笔记，按 Ctrl 或 ⌘ 加回车也能保存。",
+                            "选中单词、例句、跟读提示或场景，点气泡图标写留言。可以粘贴表格，按 Ctrl 或 ⌘ 加回车保存。"
+                            "鼠标移到原文或留言上可查看连线。点留言里的引文能回到原文。")
     assets = ["", "<!-- word-comparison -->"]
     for file in ("compare.css", "contrasts.js", "sense-examples.js", "nuances.js", "usage-lessons.js",
-                 "compare.js", "note-format.js", "notes.js", "favorites.js"):
+                 "compare.js", "note-format.js", "annotations.js", "notes.js", "favorites.js"):
         style = file.endswith(".css")
         if embedded:
             tag = "style" if style else "script"

@@ -1,3 +1,4 @@
+const {compose}=require('./comment-helper.cjs');
 // Run with node tests/offline-browser.cjs [https://.../english/]. No real
 // account or profile. Test offline reloads, real playback, and file integrity.
 const {chromium,webkit}=require('playwright');
@@ -92,9 +93,11 @@ async function play(p,k) {
       },kind);
       await play(p,kind);
       if(kind==='words'){
+        await compose(p);
         await p.fill('#note-editor','离线测试');
         await p.click('#note-form [type=submit]');
         await p.reload();
+        assert.equal(await p.locator('.note-item .source-text').textContent(),await p.locator('.banner h2').textContent());
         assert.equal(await p.locator('.note-item p').textContent(),'离线测试');
       }else{
         await p.click('#mini [data-do=open]');

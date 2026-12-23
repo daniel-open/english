@@ -1,3 +1,4 @@
+const {compose}=require('./comment-helper.cjs');
 // Fresh browser contexts, in-memory OAuth and REST fixtures. No live accounts.
 const path=require('node:path');
 const root=path.resolve(__dirname,'../docs');
@@ -129,9 +130,11 @@ async function sign(p,who){
  await load(p,'words/');await load(m,'words/');
  const noteList=page=>page.locator('.note-item p').allTextContents();
  const addNote=async(page,text)=>{
+   if(!await page.locator('#note-editor').count())await compose(page);
+   assert.equal(await page.locator('.note-mode').textContent(),'随账号同步');
    await page.fill('#note-editor',text);await page.click('#note-form [type=submit]');
  };
- assert.equal(await p.locator('.note-mode').textContent(),'随账号同步');
+ assert.equal(await p.locator('#note-editor').count(),0);
  await b.ctx.setOffline(true);
  await addNote(m,'手机离线');await m.waitForSelector('.sync-pill[data-phase=error]');
  await addNote(p,'电脑');await sync(p);
@@ -141,9 +144,14 @@ async function sign(p,who){
  assert.deepEqual((await noteList(m)).sort(),['手机离线','电脑']);
  await p.locator('.note-item').filter({hasText:'电脑'}).locator('[data-note=edit]').click();
  await addNote(p,'电脑修改');await sync(p);
+ await compose(m);
  await m.fill('#note-editor','未提交的草稿');
+ await m.keyboard.press('Escape');
  await m.click(css);await act(m,'立即同步');await sync(m);await m.click('.sync-close');
+ await compose(m);
  assert.equal(await m.inputValue('#note-editor'),'未提交的草稿');
+ await m.keyboard.press('Escape');
+ assert.equal(await m.locator('.note-item [data-note=locate]').count(),2);
  assert.deepEqual((await noteList(m)).sort(),['手机离线','电脑修改']);
  await m.locator('.note-item').filter({hasText:'手机离线'}).locator('[data-note=remove]').click();
  await m.getByRole('alertdialog').getByRole('button',{name:'删除',exact:true}).click();

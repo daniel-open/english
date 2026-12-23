@@ -1,3 +1,4 @@
+const {compose}=require('./comment-helper.cjs');
 // Test the published build or standalone lesson with a disposable guest profile.
 const assert=require('node:assert/strict');
 const path=require('node:path');
@@ -24,7 +25,7 @@ async function check(p){
   };
   const back=p.locator('.comparison-back');
   const at=()=>p.evaluate(()=>JSON.parse(snapshot()).at);
-  const loaded=()=>p.waitForSelector('#note-editor');
+  const loaded=()=>p.waitForSelector('.notes-panel');
   await loaded();
   await p.click('.list [data-x=groups]');
   await p.selectOption('#grange','3');
@@ -32,6 +33,8 @@ async function check(p){
   await p.click('.wbtn[data-v="735"]');
   assert.equal(await name(),'social');
   const original=await p.evaluate(()=>snapshot());
+  assert.equal(await form.count(),0);
+  await compose(p);
   await form.fill('   ');
   assert.ok(await submit.isDisabled());
   await form.fill('social events');
@@ -40,6 +43,7 @@ async function check(p){
   assert.equal(await p.evaluate(()=>snapshot()),original);
   const text=await form.inputValue();
   assert.equal(text,'social events\n123 / w');
+  await form.press('Escape');
   await p.click('.sample .coach summary >> nth=0');
   // The comparison now sits below the entire group. Record the reader's
   // position once the link is in view, before opening the related card.
@@ -48,7 +52,9 @@ async function check(p){
   assert.ok(y>0);
   await open('communal');
   assert.equal(await at(),735);
+  await compose(p);
   assert.equal(await form.inputValue(),'');
+  await form.press('Escape');
   assert.match(await back.innerText(),/返回 social/);
   assert.match(await p.locator('.return-strip').innerText(),/074/);
   await p.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
@@ -58,17 +64,20 @@ async function check(p){
   assert.equal(await name(),'social');
   assert.equal(await p.evaluate(()=>scrollY),y);
   assert.ok(await p.locator('.sample .coach').first().evaluate(el=>el.open));
+  await compose(p);
   assert.equal(await form.inputValue(),text);
   assert.equal(await p.evaluate(()=>snapshot()),original);
   await form.press('Control+Enter');
   assert.deepEqual(await notes(),[text]);
   const markup='</textarea><img src=x onerror=alert(1)> & "quotes"';
+  await compose(p);
   await form.fill(markup);
   await submit.click();
   assert.deepEqual(await notes(),[markup,text]);
   assert.equal(await p.locator('.notes-panel img').count(),0);
   await open('communal');
   assert.deepEqual(await notes(),[]);
+  await compose(p);
   await form.fill('a communal kitchen');
   await submit.click();
   assert.deepEqual(await notes(),['a communal kitchen']);
@@ -80,20 +89,26 @@ async function check(p){
   await p.keyboard.press('Enter');
   await closed();
   assert.deepEqual(await notes(),[markup,text]);
+  await compose(p);
   await form.fill('my draft');
+  await form.press('Escape');
   await p.locator('[data-note=edit]').first().click();
   assert.equal(await form.inputValue(),markup);
   await form.fill('我的造句。');
-  await p.locator('[data-note=edit]').last().click();
+  await form.press('Escape');
   await choose('继续编辑');
   assert.equal(await form.inputValue(),'我的造句。');
-  await p.locator('[data-note=edit]').last().click();
+  await form.press('Escape');
   await choose('放弃修改');
+  await p.locator('[data-note=edit]').last().click();
   assert.equal(await form.inputValue(),text);
+  await form.press('Escape');
   await p.locator('[data-note=edit]').first().click();
   await form.fill('我的造句。');
   await submit.click();
+  await compose(p);
   assert.equal(await form.inputValue(),'my draft');
+  await form.press('Escape');
   assert.deepEqual(await notes(),['我的造句。',text]);
   const before=await p.evaluate(()=>snapshot());
   await remove('我的造句。');
@@ -121,7 +136,9 @@ async function check(p){
   await remove('另一台设备的修改');
   await choose('删除');
   assert.deepEqual(await notes(),[text]);
+  await compose(p);
   assert.equal(await form.inputValue(),'my draft');
+  await form.press('Escape');
   await p.click('#tabs [data-x=words]');
   await p.click('[data-x=filter][data-v=notes]');
   assert.equal(await p.locator('.entry').count(),2);
@@ -156,7 +173,8 @@ async function check(p){
   assert.equal(await name(),'communal');
   await p.click('.side-links [data-note=write]');
   assert.deepEqual(await notes(),['a communal kitchen']);
-  assert.ok(await form.evaluate(el=>document.activeElement===el));
+  assert.equal(await form.count(),0);
+  assert.ok(await p.locator('.notes-panel').evaluate(el=>document.activeElement===el));
   await remove('a communal kitchen');
   assert.ok(await alert.evaluate(el=>el.scrollWidth===el.clientWidth && el.offsetWidth<innerWidth));
   await p.keyboard.press('Escape');
@@ -171,6 +189,7 @@ async function check(p){
   assert.equal(await p.evaluate(()=>Object.keys(state.h).length),0);
   // A full browser store must leave the unsaved draft available.
   await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('full')}});
+  await compose(p);
   await form.fill('failed save');
   await submit.click();
   assert.equal(await form.inputValue(),'failed save');

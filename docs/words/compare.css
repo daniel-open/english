@@ -115,7 +115,7 @@
 .side-links,.side-links button {display: none}
 .study-left {display: flex; flex-direction: column; gap: var(--space)}
 .notes-panel {padding: 18px}
-.notes-panel h2 {display: flex; align-items: center; gap: 8px; font-size: 17px; margin-bottom: 14px}
+.notes-panel h2 {display: flex; align-items: center; gap: 8px; font-size: 17px}
 .notes-panel h2 .s {color: var(--purple)}
 .note-word {min-width: 0; font: 600 14px var(--en); color: var(--text); overflow-wrap: anywhere}
 .notes-panel .pos {font: 650 13px var(--en); margin-left: auto}
@@ -192,7 +192,69 @@
 #note-draft:focus-visible {outline: 2px solid #7960d6}
 #note-form [data-note="preview"] {margin-left: auto; height: 34px; min-width: 32px; color: var(--purple)}
 .study-side {display: flex; flex-direction: column; min-width: 0; gap: var(--space)}
-.note-list {max-height: clamp(370px,60dvh,720px); overflow-y: auto}
+@media (min-width: 1150px) {
+  .study-side:has(.note-item) {position: sticky; top: 84px}
+}
+.note-list {position: relative; max-height: clamp(370px,60dvh,720px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #7862be50 transparent}
+.notes-panel:focus {outline: none}
+.comment-hint {margin-top: 10px; font-size: 13px; color: var(--text)}
+.comment-hint svg {color: var(--purple); margin-inline: 1px}
+.note-item {transition: background-color .18s,box-shadow .18s}
+.note-item.linked-comment {background-color: #efeaffbc; box-shadow: var(--soft-edge), inset 0 0 0 1.5px #7851de83}
+.comment-source {
+  display: flex; align-items: baseline; gap: 7px; width: 100%; min-width: 0; text-align: left; position: relative;
+  line-height: 1.45; color: #4a388f; margin-bottom: 10px; overflow-wrap: anywhere;
+}
+.comment-source .source-label {
+  font: 600 11px/1.65 var(--en); flex-shrink: 0; padding: 1px 6px; border-radius: 6px;
+  color: #5337b9; background: #7453f219;
+}
+.source-text {
+  font: 565 14px/1.5 var(--en); min-width: 0; flex: 1 1 auto; display: -webkit-box;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.comment-source:has([inert])::after {position: absolute; right: 0; content: '已遮住'; color: var(--sub); font-size: 12px}
+button.comment-source:hover .source-text {text-decoration: underline; text-underline-offset: .15em}
+[data-passage], [data-passage] * {-webkit-user-select: text; user-select: text; cursor: text}
+::highlight(comment-text) {background-color: #e6b14736}
+::highlight(comment-focus) {background-color: #ffc94e73}
+.comment-lines {
+  position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8;
+  color: #7853ce; fill: currentColor;
+}
+.comment-lines path {stroke: currentColor; stroke-width: 1.35; stroke-opacity: .53; fill: none; stroke-linecap: round}
+.comment-lines circle {fill-opacity: .83; stroke: #ffffffc7; stroke-width: 1}
+body .comment-pin {
+  position: fixed; z-index: 40; width: 42px; height: 42px; display: grid; place-items: center;
+  border: 1px solid #ffffffcf; border-radius: 50%; background: var(--violet,#6443d6);
+  color: white; font-size: 17px; box-shadow: var(--soft-edge),0 4px 14px #35208740;
+}
+.comment-pin:hover {filter: brightness(1.09)}
+body dialog.comment-editor {width: min(516px,94vw); max-height: min(92dvh,820px); overscroll-behavior: contain}
+body dialog.comment-editor::backdrop {background: #16204532; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px)}
+#note-form {padding: 20px; text-align: left}
+#note-form h2 {display: flex; align-items: center; gap: 9px; font-size: 19px}
+#note-form h2 .s {color: var(--purple)}
+#note-form .comment-source {margin: 14px 0 8px; padding: 12px 14px; border-radius: 14px; background: #e5e2ff88}
+#note-form .source-text {font-size: 16px; -webkit-line-clamp: 3}
+#note-form .ic {font: 600 16px var(--en); min-width: 34px; height: 34px; color: var(--text); border-radius: 50%}
+#note-form .ic:hover {background: #ddd7ff87; color: var(--purple)}
+#note-form i {font-family: Georgia,serif; font-style: italic}
+.comment-tools {display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-block: 8px}
+#note-form .note-mode {margin-right: auto}
+#note-form [data-note="cancel"] {padding-inline: 12px}
+#note-form .btn {padding: 9px 18px; border-radius: 24px}
+#note-form [role=alert]:not(:empty) {color: #932520; font-size: 13px; margin-bottom: 10px}
+#note-form :is(#note-editor,#note-draft) {min-height: min(170px,32dvh); max-height: 43dvh; font-size: 16px}
+@media (max-width: 430px) {
+  #note-form {padding: 14px}
+  #note-form .ic {min-width: 32px}
+  .comment-tools {gap: 2px}
+}
+@media (prefers-reduced-motion: no-preference) {
+  .comment-pin,.comment-lines {animation: note-in .14s ease-out}
+  @keyframes note-in {from {opacity:0} to {opacity:1}}
+}
 
 /* A small, frosted alert above the lesson, with the note kept as plain text. */
 body dialog.note-confirm {
@@ -346,7 +408,7 @@ body dialog.note-confirm::backdrop {
   .study-left .list {order: 0}
   .study-side {order: 1}
   .notes-panel {padding: 15px}
-  .notes-panel h2 {font-size: 16px; margin-bottom: 10px}
+  .notes-panel h2 {font-size: 16px}
   .note-item .ic {height: 38px; min-width: 38px; font-size: 15px}
   #note-editor {font-size: 16px}
 }

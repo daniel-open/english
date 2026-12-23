@@ -1,3 +1,4 @@
+const {compose}=require('./comment-helper.cjs');
 // Run with a disposable guest profile, locally, on Pages, or against the single HTML file.
 const assert=require('node:assert/strict');
 const path=require('node:path');
@@ -33,9 +34,11 @@ async function notes(p){
     assert.deepEqual(await box.locator('td strong').allTextContents(),['as','as','as']);
     assert.equal(await box.locator('img,script').count(),0);
   }
+  await compose(p);
   await editor.fill(oldText);
   await submit.click();
   await checkTable(items.first());
+  await compose(p);
   await paste(table,'unformatted');
   await checkTable(draft);
   assert.ok(await editor.isHidden());
@@ -46,7 +49,7 @@ async function notes(p){
   await p.click('[data-note=preview]');
   await draft.press('Control+Enter');
   await p.reload({timeout:50000});
-  await editor.waitFor();
+  await items.first().waitFor();
   assert.equal(await items.count(),2);
   await checkTable(items.first());
   await checkTable(items.last());
@@ -56,6 +59,7 @@ async function notes(p){
   await p.locator('[data-note=edit]').last().click();
   assert.equal(await editor.inputValue(),oldText);
   await p.click('[data-note=cancel]');
+  await compose(p);
   await paste('',raw);
   await checkTable(draft);
   await p.click('[data-note=preview]');
@@ -72,6 +76,7 @@ async function notes(p){
       elements.every(el=>el.scrollWidth<=el.clientWidth+1)),'horizontal overflow at '+width);
   }
   assert.equal(await p.evaluate(()=>window.noteError),undefined);
+  await p.keyboard.press('Escape');
 }
 
 async function favorites(p){
@@ -97,7 +102,10 @@ async function favorites(p){
   });
   await flight.waitFor({state:'detached'});
   assert.deepEqual(await position(),before);
+  await compose(p);
+  await p.click('[data-note=preview]');
   assert.equal(await p.locator('#note-draft li').count(),2);
+  await p.keyboard.press('Escape');
   await star.press('Space');
   assert.equal(await left.count(),0);
   assert.equal(await flight.count(),0);
