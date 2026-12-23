@@ -85,6 +85,8 @@ function display(mode='account'){
   const bar=element('div','','sync-bar');
   const header=element('h2',merge?'合并这台设备的进度？':exit?'退出当前账号？':owner?'学习账号':loginError?'登录未完成':'用 GitHub 登录');
   header.id='sync-title';
+  header.tabIndex=-1;
+  header.autofocus=true;
   const close=action('×',()=>dialog.close(),'sync-close');
   close.setAttribute('aria-label','关闭账号窗口');
   bar.append(header,close);

@@ -109,7 +109,7 @@ export function offlineMenu(mount,course,catalog) {
     dialog.className='sync-dialog offline-dialog';
     dialog.setAttribute('aria-labelledby','offline-title');
     dialog.innerHTML=`
-      <div class="sync-bar"><h2 id="offline-title">离线学习</h2><button class="sync-btn sync-close" aria-label="关闭离线学习">×</button></div>
+      <div class="sync-bar"><h2 id="offline-title" tabindex="-1" autofocus>离线学习</h2><button class="sync-btn sync-close" aria-label="关闭离线学习">×</button></div>
       <div class="offline-tabs"><button data-lesson="words">词汇 ${catalog.words}</button><button data-lesson="kk">KK 音标</button></div>
       <div class="sync-body">
         <p class="offline-state" role="status"></p>

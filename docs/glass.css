@@ -80,7 +80,33 @@ body dialog, body dialog.sync-dialog {
 body dialog::backdrop,body dialog.sync-dialog::backdrop {
   background:#15245545; -webkit-backdrop-filter:blur(8px) saturate(115%); backdrop-filter:blur(8px) saturate(115%);
 }
-dialog :is(.sync-bar,.dtop,.head) {background:#f8faffdb;border-color:var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+/* Keep the title and close button on the same glass as the dialog.
+   Only the content scrolls, so native scrollbars stay inside the rounded rim. */
+dialog[open]:has(> .dtop),body dialog.sync-dialog[open] {
+  display:flex; flex-direction:column; overflow:hidden;
+}
+dialog:has(> .dtop) {background-color:#f8faff91}
+dialog > :is(.sync-bar,.offline-tabs,.dtop) {flex:none}
+dialog > :is(.sync-bar,.dtop) > h2[tabindex="-1"]:focus {outline:none}
+dialog > .dtop {position:static; background:none; border-color:var(--line)}
+dialog > :is(.dbody,.sync-body) {
+  min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:#56518b66 transparent;
+}
+dialog > .dbody {margin:0 5px 12px; padding:14px 17px}
+dialog.sync-dialog > .sync-body {margin:-6px -9px -10px; padding:6px 9px 10px}
+dialog.sync-dialog > .sync-body > * {flex-shrink:0}
+body dialog :is(.sync-bar .sync-close,.dtop .ic) {
+  display:grid; place-items:center; flex:none; width:34px; height:34px; padding:0;
+  border-radius:50%; color:var(--text); background:var(--control); box-shadow:var(--soft-edge);
+}
+body dialog .sync-bar .sync-close {font:24px/1 Arial,sans-serif}
+body dialog :is(.sync-bar .sync-close,.dtop .ic):hover {color:var(--purple);background-color:#ece7ff}
+body dialog :is(.sync-bar .sync-close,.dtop .ic):focus-visible {outline:2px solid var(--purple);outline-offset:2px}
+/* WebKit can skip the backdrop blur for top-layer dialogs. */
+@supports (-webkit-backdrop-filter:blur(1px)) {
+  body:has(> dialog.sync-dialog[open],> dialog[open] > .dtop) > :is(header,main,.mini) {filter:blur(10px)}
+}
 body .course {
   backdrop-filter:var(--course-lens,var(--frost));
   background:var(--shine),linear-gradient(155deg,#ffffff85,#ffffff40 38%,#ffffffa8 72%,#ffffff78);
@@ -134,7 +160,7 @@ body .wordcard .hero:after {opacity:.55}
 :is(.wordcard .banner,.stage .art)>svg {filter:drop-shadow(0 8px 9px #0e094e32)}
 .banner h2,.stage .symbolBig {text-shadow:0 3px 10px #150b5026}
 .wordcard .banner strong,.stage .tiny {color:#f3f4ff}
-body :is(.mainPlay,.stage .play,.night .bigListen) {
+body :is(.mainPlay,.stage .play,.night .bigListen,.quizhero button) {
   background:radial-gradient(80% 58% at 39% 7%,#fff8cd,transparent 92%),linear-gradient(145deg,#ffe186,#ffb343 75%,#ffd883);
   border:none; color:#2c1e57;
   box-shadow:inset 0 2px 2px #fffac9,inset 1px -2px 3px #ffde8e,0 4px 9px #1b064b30,0 0 0 4px #ffffff16;
@@ -181,7 +207,7 @@ body :is(.usage-tools button.playing,.usage-tools button.copied,.eg .copy-line.c
 }
 body .guide-switch i {box-shadow:inset 0 1px 3px #12244825}
 body .guide-switch i::after {box-shadow:0 1px 3px #1c21404d}
-body .usage,.verb-forms button:not([aria-pressed=true]),body :is(.gp,.chip,.select,.options button,.answer,.practice,.word,.swap,.compare,.follow):not(.right,.wrong,.correct,.sel,.now,.on,[aria-pressed=true]) {
+body .usage,.verb-forms button:not([aria-pressed=true]),body :is(.gp,.chip,.select,.options button,button.answer,.practice,.word,.swap,.compare,.follow):not(.right,.wrong,.correct,.sel,.now,.on,[aria-pressed=true]) {
   border-color:#ffffffa8; background:var(--control); box-shadow:var(--soft-edge);
 }
 body .usage,body .chip,body .select {border-radius:24px}
@@ -196,9 +222,7 @@ body .input input {border:none; box-shadow:none; background:none}
 body #note-editor::placeholder {color:#626884}
 body #note-editor:focus,body .input:focus-within {border-color:#694bda8a; background:#ffffffc9; box-shadow:0 0 0 3px #7f71e027}
 body .sync-dialog .sync-btn.sync-primary {border-radius:30px; background:var(--violet); color:white}
-body dialog.sync-dialog .sync-bar {background:transparent}
-body dialog :is(.offline-tabs,.sync-close) {box-shadow:var(--soft-edge);border-radius:24px}
-body dialog .offline-tabs {background:#777fa322}
+body dialog .offline-tabs {box-shadow:var(--soft-edge);border-radius:24px;background:#777fa322}
 body dialog .offline-tabs button {border-radius:23px}
 body dialog .offline-tabs button[aria-pressed=true] {box-shadow:var(--soft-edge); background:var(--control)}
 body :is(.toast,#toast) {
@@ -238,6 +262,7 @@ body .mini .play {box-shadow:var(--gel)}
 body .deck.open {border-radius:27px 27px 0 0; background-color:#f2f7ffcc}
 @media (max-width:810px) {
   body :is(.panel,.course,dialog),body dialog.sync-dialog {border-radius:24px}
+  dialog > .dbody {padding:12px 10px 6px}
   body :is(.wordcard .hero,.night,.stage) {border-radius:23px}
   body .wordcard .hero .bar {padding-bottom:4px}
   body button.tile {border-radius:17px}
@@ -253,7 +278,7 @@ body .deck.open {border-radius:27px 27px 0 0; background-color:#f2f7ffcc}
 }
 @media (hover:hover) {
   body .course:hover {transform:translateY(-5px); box-shadow:var(--glass-edge),0 20px 46px -14px #2b3d8254}
-  body :is(.chip,.gp,.wr,.usage,.entry,.word,.tile,.answer,.options button,.verb-forms button):not([aria-pressed=true],.sel,.now,.right,.wrong,.correct):hover {
+  body :is(.chip,.gp,.wr,.usage,.entry,.word,.tile,button.answer,.options button,.verb-forms button):not([aria-pressed=true],.sel,.now,.right,.wrong,.correct):hover {
     background-color:#ffffffb3;
   }
   body .usage-tools button:hover {background-color:white}

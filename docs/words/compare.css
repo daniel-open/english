@@ -92,6 +92,20 @@
 .comparison-home {color: var(--purple); min-height: 38px}
 .comparison-home:hover {text-decoration: underline}
 .studyright,.study-left,.notes-panel {min-width: 0}
+.quizpanel .result .answer {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 11px;
+  color: var(--ink); font-family: var(--en);
+}
+.quizpanel .verdict {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+  border-radius: 20px; font-size: 14px; font-weight: 650;
+  color: #006a59; background: linear-gradient(150deg,#effffae0,#bdf6e3ba);
+  box-shadow: var(--soft-edge);
+}
+.quizpanel .err .verdict {color: #a43832; background: linear-gradient(150deg,#fff8f4ed,#ffd7cdbf)}
+.quizpanel .answer .phonetic {font: 500 17px var(--sound); color: var(--text)}
+.quizpanel .result > .bar {margin-top: 16px}
+.quizpanel .result > .bar .btn {margin-left: 0}
 .favorite-destination {
   position: fixed; top: max(8px,env(safe-area-inset-top)); z-index: 19; pointer-events: none;
   display: flex; align-items: center; gap: 5px; padding: 8px 11px; border-radius: 20px;

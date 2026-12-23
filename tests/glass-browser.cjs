@@ -4,6 +4,52 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium,webkit} = require('playwright');
 
+async function checkDialog(page,trigger) {
+  await page.locator(trigger).first().click();
+  const dialog=page.locator('dialog[open]');
+  const title=dialog.locator('.sync-bar,.dtop'), close=title.locator('button');
+  assert.ok(await title.locator('h2').evaluate(el=>el===document.activeElement));
+  assert.ok(await title.evaluate(el=>{
+    const s=getComputedStyle(el);
+    return s.backgroundColor==='rgba(0, 0, 0, 0)' && s.backgroundImage==='none' && s.backdropFilter==='none';
+  }));
+  assert.equal(await close.evaluate(el=>getComputedStyle(el).outlineStyle),'none');
+  if(page.context().browser().browserType().name()==='chromium'){
+    await page.keyboard.press('Tab');
+    assert.ok(await close.evaluate(el=>el===document.activeElement && getComputedStyle(el).outlineStyle==='solid'));
+  }
+  const top=(await title.boundingBox()).y;
+  assert.ok(await dialog.evaluate(el=>{
+    const body=el.querySelector('.sync-body,.dbody');
+    body.scrollTop=body.scrollHeight;
+    return body.scrollTop>0 && el.scrollTop===0 && el.scrollWidth<=el.clientWidth+1 &&
+      body.getBoundingClientRect().bottom<el.getBoundingClientRect().bottom;
+  }));
+  assert.equal((await title.boundingBox()).y,top);
+  await close.click();
+  await dialog.waitFor({state:'detached'});
+}
+
+async function checkQuiz(page){
+  await page.setViewportSize({width:1440,height:940});
+  await page.click('#tabs [data-x=test]');
+  await page.click('[data-x=start]');
+  for(const good of [true,false]){
+    const pick=await page.evaluate(hit=>q.opts.find(id=>(id===q.a[q.n])===hit),good);
+    await page.click('[data-x=answer][data-v="'+pick+'"]');
+    const line=page.locator('.result .answer');
+    assert.equal(await line.locator('.verdict').textContent(),good?'答对了':'再练一次');
+    await line.hover();
+    assert.ok(await line.evaluate(el=>{
+      const style=getComputedStyle(el);
+      return style.backgroundImage==='none' && style.boxShadow==='none' && style.backgroundColor==='rgba(0, 0, 0, 0)';
+    }));
+    await page.setViewportSize({width:320,height:720});
+    assert.ok(await line.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    if(good)await page.click('[data-x=advance]');
+  }
+}
+
 (async () => {
   const root = process.argv[2] || pathToFileURL(path.resolve(__dirname,'../docs')+'/').href;
   const webkitMode = process.env.TEST_BROWSER === 'webkit';
@@ -44,6 +90,15 @@ const {chromium,webkit} = require('playwright');
       await page.emulateMedia({reducedMotion:'reduce'});
       await page.mouse.move(1,1);
       assert.equal(await target.evaluate(el=>el.style.getPropertyValue('--glint-x')),'');
+      if(kind==='words/'){
+        await page.setViewportSize({width:667,height:320});
+        await checkDialog(page,'.sync-pill');
+        // The download dialog fetches its manifest from the web server.
+        if(!page.url().startsWith('file:'))await checkDialog(page,'.offline-open');
+        await checkDialog(page,'header [data-x=settings]');
+        await checkQuiz(page);
+        console.log('Dialog focus, inner scrolling and both quiz feedback states OK');
+      }
       await page.emulateMedia({reducedMotion:'no-preference'});
       console.log(kind||'home', 'glass, motion and eight viewport widths OK');
     }
