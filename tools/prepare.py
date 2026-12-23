@@ -109,11 +109,44 @@ Study.listen('words',s=>{
     return text
 
 
+def remove_comparison_assets(text):
+    start, stop = "\n<!-- word-comparison -->", "<!-- /word-comparison -->"
+    if start in text:
+        begin = text.index(start)
+        end = text.index(stop, begin) + len(stop)
+        text = text[:begin] + text[end:].removeprefix("\n")
+    return text
+
+
+def add_comparisons(text, embedded=False):
+    """Use one set of styles, hints and player bindings for both versions."""
+    text = remove_comparison_assets(text)
+    if "window.renderComparison?.(w)" not in text:
+        text = once(text, "+list+card+'</div>'", "+list+card+(window.renderComparison?.(w) || '')+'</div>'")
+        text = once(text, " case 'line':play(", " case 'contrast':play([i],'contrast'+i,state.repeat);break;\n case 'line':play(")
+        text = once(text, ".eg summary,.eye-btn", ".eg summary,.contrast-card button,.eye-btn")
+    assets = ["", "<!-- word-comparison -->"]
+    for file in ("compare.css", "contrasts.js", "compare.js"):
+        style = file.endswith(".css")
+        if embedded:
+            tag = "style" if style else "script"
+            contents = (DOCS / "words" / file).read_text(encoding="utf-8")
+            assets.append(f"<{tag}>\n{contents}</{tag}>")
+        elif style:
+            assets.append(f'<link rel="stylesheet" href="{file}">')
+        else:
+            assets.append(f'<script src="{file}"></script>')
+    assets.extend(["<!-- /word-comparison -->", "</head>"])
+    return once(text, "</head>", "\n".join(assets))
+
+
 def pack(text, kind):
     kk = kind == "kk"
     directory = DOCS / kind
     clips, begin, end = read_var(text, "AUDIO" if kk else "B")
     copy = text[:begin] + "@@audio@@" + text[end:]
+    if not kk:
+        copy = remove_comparison_assets(copy)
     files = {}
 
     def store(encoded):
@@ -178,6 +211,8 @@ def pack(text, kind):
     copy = once(copy, "</style>", STYLE + "</style>")
     copy = once(copy, "</head>", '<link rel="icon" href="../icon.svg" type="image/svg+xml"></head>')
     copy = connect(copy, kind)
+    if not kk:
+        copy = add_comparisons(copy)
     copy = once(copy, "@@audio@@", json.dumps(clips, ensure_ascii=False, separators=(",",":")))
     if "atob(" in copy or "/Users/" in copy or "file://" in copy:
         raise ValueError("Unexpected local resource")

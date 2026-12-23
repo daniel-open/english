@@ -1,0 +1,84 @@
+.contrast-card {
+  position: relative;
+  grid-column: 2;
+  min-width: 0;
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+.contrast-card h2 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 17px;
+  margin-bottom: 14px;
+}
+.contrast-card h2 svg {color: var(--purple)}
+.contrast-card .pos {margin-left: auto; font: 650 13px var(--en)}
+.contrast-entry {padding: 14px 3px 15px}
+.contrast-entry + .contrast-entry {border-top: 1px solid var(--line)}
+.contrast-entry:last-child {padding-bottom: 1px}
+.contrast-entry p {font-size: 14px; line-height: 1.65; color: var(--text); margin-top: 2px}
+.contrast-line {display: flex; align-items: center; justify-content: space-between; gap: 5px; min-height: 32px}
+.contrast-line > div {display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; min-width: 0}
+.contrast-line strong {font: 680 21px/1.26 var(--en); letter-spacing: -.025em}
+.contrast-line small {font: 14px/1.4 var(--sound); color: var(--text)}
+.contrast-line .ic {color: var(--purple); flex: none; margin-right: -4px}
+.contrast-line .ic.playing {background: var(--purple); color: white}
+.contrast-tag {font-size: 11px; color: var(--amber); background: #fff3da; padding: 1px 5px; border-radius: 5px}
+.contrast-entry .contrast-phrase {font: 560 14px/1.45 var(--en); color: #007667; margin-top: 6px}
+.contrast-card h2 + .contrast-entry {background: #f5f3ff; border-radius: 13px; padding: 11px 13px 13px}
+.contrast-card h2 + .contrast-entry strong, .contrast-card h2 + .contrast-entry .contrast-phrase {color: var(--purple)}
+.contrast-card h2 + .contrast-entry + .contrast-entry {border-top: 0}
+.contrast-reveal {
+  display: none;
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: calc(100% - 32px);
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+  gap: 8px;
+  min-height: 44px;
+  background: var(--pale);
+  color: var(--purple);
+  border-radius: 12px;
+}
+.contrast-card > [inert] + .contrast-reveal {display: flex}
+
+/* Keep the existing 1180px block centered whenever its right margin can fit
+   the rail. On smaller laptops reserve room for the rail before shrinking it. */
+@media (min-width: 1240px) {
+  body:has(.contrast-card) {
+    --rail: clamp(264px, 19.5vw, 286px);
+    --rail-gap: clamp(16px, 1.3vw, 24px);
+    --extra: calc(var(--rail) + var(--rail-gap));
+  }
+  body:has(.contrast-card) .wrap {
+    width: calc(100% - var(--extra) - 48px);
+    margin-inline-start: clamp(24px, 50% - 590px, 100% - 1180px - var(--extra) - 24px);
+  }
+  .cols:has(.contrast-card) {
+    margin-inline-end: calc(0px - var(--extra));
+    grid-template-columns: minmax(276px, .84fr) minmax(0, 1.9fr) var(--rail);
+    gap: var(--rail-gap);
+  }
+  .cols:has(.contrast-card) .contrast-card {grid-column: 3}
+}
+@media (min-width: 1240px) and (max-width: 1379px) {
+  .cols:has(.contrast-card) .list {padding-inline: 9px}
+  .cols:has(.contrast-card) .content, .cols:has(.contrast-card) .hero {padding-inline: 18px}
+  .cols:has(.contrast-card) .foot .desk {display: none}
+  .cols:has(.contrast-card) .verb-forms {gap: 5px}
+  .cols:has(.contrast-card) .verb-forms i {font-size: 12px}
+  .cols:has(.contrast-card) .verb-forms b {font-size: 14px}
+  .contrast-card {padding: 14px}
+}
+@media (max-width: 810px) {
+  .contrast-card {padding: 15px}
+  .contrast-card h2 {margin-bottom: 10px; font-size: 16px}
+  .contrast-entry {padding-block: 10px 12px}
+  .contrast-line strong {font-size: 19px}
+  .contrast-line .ic {height: 38px; min-width: 38px}
+}

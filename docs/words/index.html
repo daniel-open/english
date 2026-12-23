@@ -188,7 +188,13 @@ dialog{background:white;color:var(--ink);border:1px solid var(--line);border-rad
 @media(max-width:385px){.course-brand{gap:4px}.course-brand button.logo>svg,.course-brand button.brand>svg{display:none}}
 </style>
 <link rel="icon" href="../icon.svg" type="image/svg+xml"><meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="../sync.css"></head>
+<link rel="stylesheet" href="../sync.css">
+<!-- word-comparison -->
+<link rel="stylesheet" href="compare.css">
+<script src="contrasts.js"></script>
+<script src="compare.js"></script>
+<!-- /word-comparison -->
+</head>
 <body data-course="words">
 <header><div class="top wrap">
 <div class="course-brand">
@@ -621,7 +627,7 @@ function study(){
  const next='<div class="bar foot"><div class="row">'+ic('prev','prev','上一个单词')+ic('next','next','下一个单词')+'<span class="desk"><kbd>空格</kbd> 听单词　<kbd>回车</kbd> 遮住 / 揭晓　<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 评分</span></div><div class="row">'+(historyOne?'<button class="row link" data-x="undo">'+I('undo')+'撤销</button>':'')+'<button class="link" data-x="settings">学习设置</button></div></div>';
  const hero='<div class="hero"><div class="bar"><div class="row">'+(status(i)?label[status(i)]:'')+star(i)+'</div></div><div class="banner"><div><h2 lang="en-US">'+w.w+'</h2><strong>['+w.k+']</strong></div>'+bird+'</div><div class="soundrow"><button class="mainPlay" aria-label="播放或停止单词" data-x="word" data-aud="word">'+I('play')+'</button><button class="speak" data-x="word" data-aud="word"><span id="listenLabel">美式发音</span>'+wave+'</button><select aria-label="单词语速" title="单词语速" id="speed">'+[.7,.85,1,1.15].map(x=>'<option value="'+x+'" '+(state.speed===x?'selected':'')+'>'+(x===1?'1.0':x)+'×</option>').join('')+'</select><button class="repeat '+(state.repeat===3?'on':'')+'" title="切换播放次数" data-x="repeat">'+I('loop')+state.repeat+' 次</button></div></div>';
  const card='<section class="studyright"><div class="panel wordcard'+(w.list?' with-forms':'')+'">'+hero+'<div class="content">'+defs+'<div class="status">'+['n','m','k'].map(x=>'<button class="'+x+'" '+attr('rate',x)+'>'+I(x)+label[x]+'</button>').join('')+'</div></div></div><div class="actions">'+(review||looking?btn('study','接着学新词','book','','light'):'')+seqBtn('linked','单词 + 例句')+btn('quick','本组自测','test','','light')+'</div>'+next+'</section>';
- root.innerHTML=head(caption,sub,true)+'<div class="mob mobilegroup">'+chooser(g)+switcher(g)+'</div><div class="cols">'+list+card+'</div>';
+ root.innerHTML=head(caption,sub,true)+'<div class="mob mobilegroup">'+chooser(g)+switcher(g)+'</div><div class="cols">'+list+card+(window.renderComparison?.(w) || '')+'</div>';
  fit();paintAudio();
 }
 function fit(){let el=$('.banner h2');if(!el)return;let size=innerWidth<440?42:innerWidth<1050?49:60;el.style.fontSize=size+'px';el.style.whiteSpace='nowrap';while(el.scrollWidth>el.clientWidth+1&&size>15)el.style.fontSize=(--size)+'px';el.style.whiteSpace=''}
@@ -755,6 +761,7 @@ function act(x,v){
  case 'part':chooseForm(i);break;
  case 'form':chooseForm(activeCard().choice,i);break;
  case 'word':play([activeCard().a],'word',state.repeat);break;
+ case 'contrast':play([i],'contrast'+i,state.repeat);break;
  case 'line':play([i],'line',state.repeat);break;
  case 'copy':copySentence(i);break;
  case 'slower':case 'faster':setSentenceSpeed(sentenceRates[sentenceRates.indexOf(state.sentenceSpeed)+(x==='slower'?-1:1)]);break;
@@ -797,7 +804,7 @@ document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.isComposing)return;
  if(e.key==='Escape'){stop();if(modal.open)closeModal();return}
  if(modal.open||e.target.matches('input,textarea,select'))return;let k=e.key;
- if((k===' '||k==='Enter')&&e.target.closest('.sentence-rate,.eg button,.eg summary,.eye-btn,.veil,.verb-forms button,.usage'))return;
+ if((k===' '||k==='Enter')&&e.target.closest('.sentence-rate,.eg button,.eg summary,.contrast-card button,.eye-btn,.veil,.verb-forms button,.usage'))return;
  if(k==='/'){e.preventDefault();act('search');return}
  if(view==='study'||review){
  let x=({' ':'word',ArrowLeft:'prev',ArrowRight:'next',Enter:'hide',w:'linked','1':'n','2':'m','3':'k'})[k];

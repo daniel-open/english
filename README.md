@@ -3,7 +3,7 @@
 [打开学习首页](https://daniel-open.github.io/english/)
 
 - [KK 音标](https://daniel-open.github.io/english/kk/)  ·  48 个音标，403 个例词，138 段整句示范，144 组发音对比。可以录下自己的发音，和原声交替听。
-- [美式英语 3000 词](https://daniel-open.github.io/english/words/)  ·  300 组常用词，7679 个例句。单词和例句可分别调速，支持动词变形、分项遮挡、语境提示和连读标记。
+- [美式英语 3000 词](https://daniel-open.github.io/english/words/)  ·  300 组常用词，7679 个例句。单词和例句可分别调速，支持动词变形、分项遮挡、语境提示和连读标记。辨析栏跟随当前词义切换，区分近义表达和易混词。点喇叭听已有录音，不影响学习进度。
 
 ## 登录与同步
 
@@ -25,6 +25,10 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
 可单独指定 `--kk` 或 `--words`。脚本适用于这两个练习页当前的数据格式。KK 发音选段出自《新版赖世雄美语音标》，各页保留了原有的来源说明。
+
+### 词语辨析
+
+在 `docs/words/contrasts.js` 中按单词和页面显示的「词性 释义」维护。每个对比词的 `usage` 解释用法差异，`related: true` 表示易混词，`phrase` 用于展示搭配。运行 `node tests/comparison-browser.cjs` 检查词库覆盖、遮挡、发音和响应式布局。命令后可加独立 HTML 文件路径验证离线版。
 
 ### 同步服务
 
