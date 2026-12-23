@@ -33,29 +33,35 @@ function openComparison(i, part) {
   const origin = activeCard();
   const target = part >= 0 ? {i, part, slot:-1} : null;
   comparisonTrail.push({
-    at:state.at, name:origin.w, chosenUsage, example, review, looking, view,
-    y:window.scrollY, dest:i,
+    at:state.at, name:origin.w, chosenUsage, example, review, looking, view, historyOne,
+    y:Number(document.querySelector('.contrast-card')?.dataset.fromY ?? window.scrollY), dest:i,
     open:[...document.querySelectorAll('.wordcard details')].map(el => el.open)
   });
+  historyOne = null;
   looking = true;
   openWord(i, false, false, target);
-  const card = document.querySelector('.wordcard');
+  const card = document.querySelector('.return-strip');
   card.scrollIntoView({block:'start', behavior:'instant'});
   document.querySelector('.comparison-back').focus({preventScroll:true});
 }
 
 function comparisonBackButton() {
   const origin = comparisonTrail.at(-1);
-  return origin ? '<button type="button" class="comparison-back" data-x="compare-back">' +
-    I('prev') + '返回 ' + esc(origin.name) + '</button>' : '';
+  if (!origin) return '';
+  const start = comparisonTrail[0];
+  const home = comparisonTrail.length > 1
+    ? '<button type="button" class="comparison-home" data-x="compare-home">回到起点 ' + esc(start.name) + '</button>'
+    : '<span>第 ' + pad(group(origin.at)+1,3) + ' 组</span>';
+  return '<div class="return-strip"><button type="button" class="comparison-back" data-x="compare-back">' +
+    I('prev') + '返回 ' + esc(origin.name) + '</button>' + home + '</div>';
 }
 
-function returnToComparison() {
-  const origin = comparisonTrail.pop();
+function returnToComparison(first=false) {
+  const origin = first ? comparisonTrail.splice(0)[0] : comparisonTrail.pop();
   if (!origin) return;
   stop();
   state.at = origin.at;
-  ({chosenUsage, example, review, looking, view} = origin);
+  ({chosenUsage, example, review, looking, view, historyOne} = origin);
   hidden = coverName(state);
   study();
   document.querySelectorAll('.wordcard details').forEach((el,i) => { el.open = !!origin.open[i]; });
@@ -109,4 +115,21 @@ function renderComparison(card) {
     contrastEntry(base, item.usage || card.z, item.phrase, sound, '') + rows + '</div>' +
     '<button type="button" class="contrast-reveal" ' + attr('hide','def') +
     ' aria-label="显示词义和辨析">' + I('eye') + '查看辨析</button></aside>';
+}
+
+// Phrase-level distinctions supplement the examples and stay separate from
+// the learner's own notes. Keep the same masking rules as the rest of the card.
+function timeUsage(card) {
+  if (card.p !== 'n.' || !['period','year','day'].includes(card.w)) return '';
+  const options = [
+    ['when I was in college', '日常聊天，讲上大学时做过的事。'],
+    ['during my college years', '把大学那几年看作人生的一个阶段。'],
+    ['back in my college days', '回忆学生时代，有点“想当年”的味道。'],
+    ['during that period', '指前面提过的那段时间，语气比较客观。']
+  ];
+  return '<section class="time-usage" '+maskAttrs('def')+'><h3>“在我大学期间”怎么说？</h3>' +
+    '<dl>'+options.map(([phrase,context])=>'<dt lang="en-US">'+maskText('en',phrase)+'</dt><dd>'+
+      maskText('zh',context)+'</dd>').join('')+'</dl><p '+maskAttrs('en zh')+'>'+
+    '回忆大学生活时，一般不说 <i lang="en-US">my college period</i>。要说人生中的一段低谷，可以用 '+
+    '<b lang="en-US">a difficult period in my life</b>。</p></section>';
 }

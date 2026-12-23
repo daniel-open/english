@@ -34,7 +34,7 @@ function guard(){
 let timer,running=null,refresh=false,ready=false,busy=false,message='',warning=false;
 const store=createStore(storage,owner,guard,()=>schedule(500));
 const synchronize=owner?endpoint(owner,guard):null;
-window.Study={catalog,read:store.read,save:store.save,listen:store.listen};
+window.Study={catalog,signedIn:!!owner,read:store.read,save:store.save,listen:store.listen};
 const dialog=document.createElement('dialog');
 dialog.className='sync-dialog';
 dialog.setAttribute('aria-labelledby','sync-title');
@@ -70,7 +70,7 @@ function action(label,fn,cls=''){
   return el;
 }
 function summary(records){
-  return 'KK 已掌握 '+(records?.kk?.known?.length||0)+' 个 · 词汇已学 '+Object.keys(records?.words?.h||{}).length+' 个';
+  return 'KK 已掌握 '+(records?.kk?.known?.length||0)+' 个 · 词汇已学 '+Object.keys(records?.words?.h||{}).length+' 个 · 笔记 '+Object.keys(records?.words?.notes||{}).length+' 条';
 }
 function download(data,name){
   const a=document.createElement('a');
@@ -95,7 +95,7 @@ function display(mode='account'){
     if(merge){
       body.append(element('p','当前账号'),element('b',summary({kk:store.current('kk'),words:store.current('words')})),
         element('p','本机未登录时的记录'),element('b',summary(store.guestInfo())),
-        element('p','只合并你自己的记录。已有的学习记录和收藏会保留，同一单词按较新的学习日期合并。合并前会在本机备份。'),line,
+        element('p','只合并你自己的记录。已有的学习记录、笔记和收藏会保留，同一单词按较新的学习日期合并。合并前会在本机备份。'),line,
         action('合并到当前账号',async()=>{
           await sync(true);
           if(!ready||warning)return;

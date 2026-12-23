@@ -79,10 +79,10 @@ Study.listen('kk',p=>{
         replace("JSON.parse(localStorage.getItem(storeKey))", "Study.read('words')")
         replace("localStorage.setItem(storeKey,snapshot());", "Study.save('words',JSON.parse(snapshot()));")
         replace("进度保存在当前浏览器里。更换设备、浏览器或移动文件前，先导出进度。",
-                "点击右上角的 GitHub 图标登录，在手机和电脑上同步学习进度。未登录时只保存在本机。导入旧备份时会合并记录和收藏。")
+                "点击右上角的 GitHub 图标登录，在手机和电脑上同步学习进度。未登录时只保存在本机。导入备份时会合并记录、收藏和笔记。")
         replace("音频在播放时加载，学习进度保存在当前浏览器里。", "音频在播放时加载。")
         replace("pop('恢复进度'", "pop('合并词汇进度'")
-        replace("恢复后会替换当前浏览器里的学习进度。", "将合并已学词和收藏，同一个词保留学习日期较新的记录。学习位置与设置取自备份。")
+        replace("恢复后会替换当前浏览器里的学习进度。", "将合并已学词、收藏和笔记，同一个词保留学习日期较新的记录。学习位置与设置取自备份。")
         replace("btn('apply','确认恢复')", "btn('apply','确认合并')")
         replace("if(imported){state=loadProgress(imported);bookmark=state.at;imported=null;save();change('study');toast('进度已恢复')}", """if(imported){
   const next=loadProgress(imported);
@@ -126,7 +126,7 @@ def add_comparisons(text, embedded=False):
         text = once(text, " case 'line':play(", " case 'contrast':play([i],'contrast'+i,state.repeat);break;\n case 'line':play(")
         text = once(text, ".eg summary,.eye-btn", ".eg summary,.contrast-card button,.eye-btn")
     assets = ["", "<!-- word-comparison -->"]
-    for file in ("compare.css", "contrasts.js", "sense-examples.js", "compare.js"):
+    for file in ("compare.css", "contrasts.js", "sense-examples.js", "compare.js", "notes.js"):
         style = file.endswith(".css")
         if embedded:
             tag = "style" if style else "script"

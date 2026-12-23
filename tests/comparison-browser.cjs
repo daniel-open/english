@@ -176,21 +176,24 @@ async function check(p) {
   await show('probably');
   assert.deepEqual(await words(), ['probably', 'maybe', 'likely', 'perhaps']);
   const layout = () => p.evaluate(() =>
-    ['.wordcard', '.eg', '.contrast-card', '.status'].map(selector => {
+    ['.wordcard', '.eg', '.contrast-card', '.status', '.notes-panel'].map(selector => {
       const r = document.querySelector(selector).getBoundingClientRect();
       return [r.left, r.top + scrollY, r.width, r.height];
     }));
-  for (const width of [1849, 1440, 1366, 1280, 1240, 1239, 1024, 811, 810, 390, 320]) {
+  for (const width of [1849, 1650, 1500, 1499, 1440, 1366, 1280, 1240, 1239, 1150, 1149, 1024, 811, 810, 390, 320]) {
     await p.setViewportSize({width, height: 980});
     // The existing title fitter runs in the resize event before the next paint.
     await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const before = await layout();
-    const [main,, rail] = before;
+    const [main,, rail,, notes] = before;
     assert.ok(rail[0] + rail[2] <= width && rail[0] >= 0, 'outside viewport ' + width);
-    if (width >= 1240) {
+    if (width > 810) {
       assert.equal(rail[1], main[1]);
-      assert.ok(rail[0] > main[0] + main[2]);
+      assert.ok(rail[0]+rail[2] < main[0], 'compare at left '+width);
     } else assert.ok(rail[1] > main[1] + main[3]);
+    assert.ok(notes[0] + notes[2] <= width && notes[0] >= 0);
+    if (width >= 1150) assert.ok(notes[0] > main[0] + main[2], 'notes on right '+width);
+    else assert.ok(notes[1] > main[1] + main[3]);
     for (const field of ['def', 'en', 'zh']) {
       await p.locator('.eye-btn[data-v="' + field + '"]').first().click();
       assert.equal(await panel.locator('strong').first().isVisible(), field !== 'def');

@@ -1,6 +1,5 @@
 .contrast-card {
   position: relative;
-  grid-column: 2;
   min-width: 0;
   padding: 18px;
   overflow-wrap: anywhere;
@@ -47,34 +46,6 @@
 }
 .contrast-card > [inert] + .contrast-reveal {display: flex}
 
-/* Keep the existing 1180px block centered whenever its right margin can fit
-   the rail. On smaller laptops reserve room for the rail before shrinking it. */
-@media (min-width: 1240px) {
-  body:has(.contrast-card) {
-    --rail: clamp(264px, 19.5vw, 286px);
-    --rail-gap: clamp(16px, 1.3vw, 24px);
-    --extra: calc(var(--rail) + var(--rail-gap));
-  }
-  body:has(.contrast-card) .wrap {
-    width: calc(100% - var(--extra) - 48px);
-    margin-inline-start: clamp(24px, 50% - 590px, 100% - 1180px - var(--extra) - 24px);
-  }
-  .cols:has(.contrast-card) {
-    margin-inline-end: calc(0px - var(--extra));
-    grid-template-columns: minmax(276px, .84fr) minmax(0, 1.9fr) var(--rail);
-    gap: var(--rail-gap);
-  }
-  .cols:has(.contrast-card) .contrast-card {grid-column: 3}
-}
-@media (min-width: 1240px) and (max-width: 1379px) {
-  .cols:has(.contrast-card) .list {padding-inline: 9px}
-  .cols:has(.contrast-card) .content, .cols:has(.contrast-card) .hero {padding-inline: 18px}
-  .cols:has(.contrast-card) .foot .desk {display: none}
-  .cols:has(.contrast-card) .verb-forms {gap: 5px}
-  .cols:has(.contrast-card) .verb-forms i {font-size: 12px}
-  .cols:has(.contrast-card) .verb-forms b {font-size: 14px}
-  .contrast-card {padding: 14px}
-}
 @media (max-width: 810px) {
   .contrast-card {padding: 15px}
   .contrast-card h2 {margin-bottom: 10px; font-size: 16px}
@@ -92,12 +63,6 @@
   color: var(--purple); text-decoration: underline; text-underline-offset: .17em;
 }
 .wordcard {scroll-margin-top: 4px}
-.comparison-back {
-  display: flex; align-items: center; gap: 4px; background: #ffffff14;
-  color: white; margin-right: auto; padding: 6px 12px 6px 7px; border-radius: 20px;
-}
-.comparison-back .s {width: 16px}
-.comparison-back:hover {background:#ffffff29}
 .eg .sense-number {color: var(--purple); font-variant-numeric: tabular-nums; margin-right: 7px}
 .eg .sense-title {color: #5943bf; font-size: 15px}
 .eg .sample + .sample, .eg .more-samples {margin-top: 14px; padding-top: 12px; border-top: 1px solid #e1dcf8}
@@ -108,3 +73,112 @@
   .contrast-link {min-height: 38px}
 }
 .eg .sample .eg-title:has(.sense-title) {white-space: normal; overflow-wrap: anywhere}
+
+/* The selected word, contrasts and notes are separate from the study bookmark. */
+.return-strip {
+  position: sticky; top: 83px; z-index: 4; width: fit-content; max-width: 100%;
+  display: flex; align-items: center; gap: 12px; margin: 0 auto 15px;
+  padding: 5px 16px 5px 5px; background: white; border: 1px solid #dcd5f5;
+  box-shadow: 0 4px 16px #28174a16; border-radius: 17px; color: var(--text);
+  font-size: 14px; font-weight: 600; overflow-wrap: anywhere;
+}
+.return-strip > span {white-space: nowrap}
+.comparison-back {
+  display: flex; align-items: center; gap: 5px; background: var(--purple);
+  color: white; font-weight: 650; font-size: 16px; padding: 8px 15px 8px 9px;
+  border-radius: 12px; min-height: 40px;
+}
+.comparison-back:hover {background: #4c32c3}
+.comparison-home {color: var(--purple); min-height: 38px}
+.comparison-home:hover {text-decoration: underline}
+.studyright,.study-left,.notes-panel {min-width: 0}
+.side-links,.side-links button {display: none}
+.study-left {display: contents}
+.notes-panel {padding: 18px}
+.notes-panel h2 {display: flex; align-items: center; gap: 8px; font-size: 17px; margin-bottom: 14px}
+.notes-panel h2 .s {color: var(--purple)}
+.note-word {min-width: 0; font: 600 14px var(--en); color: var(--text); overflow-wrap: anywhere}
+.notes-panel .pos {font: 650 13px var(--en); margin-left: auto}
+#note-editor {
+  display: block; width: 100%; font: inherit; font-size: 15px; line-height: 1.65;
+  resize: vertical; min-height: 90px; color: var(--ink); background: #faf9ff;
+  border: 1px solid #dfdbef; padding: 11px 13px; border-radius: 13px; margin-bottom: 12px;
+}
+#note-editor::placeholder {color: #827c99}
+#note-editor:focus {outline: none; border-color: #9682ef; box-shadow: 0 0 0 3px #f1edff; background: white}
+#note-form .bar {gap: 5px; flex-wrap: wrap}
+#note-form button {font-size: 14px; font-weight: 600}
+#note-form .btn {padding: 8px 12px; min-height: 38px; gap: 5px; border-radius: 11px}
+#note-form [data-note="cancel"] {color: var(--text); min-height: 35px}
+.note-mode,.note-item time {font-size: 12px; color: var(--sub)}
+.note-list {list-style: none; margin: 0; padding: 0}
+.note-item {padding-top: 9px; margin-top: 16px; border-top: 1px solid var(--line)}
+.note-item .row {gap: 0; margin-right: -6px}
+.note-item .ic {color: var(--text); min-width: 30px; height: 32px; font-size: 13px}
+.note-item .ic:hover {color: var(--purple)}
+.note-item [data-note="remove"]:hover {color: var(--red); background: #fff3ef}
+.note-item p {white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; margin-top: 3px; user-select: text}
+.time-usage {margin: 16px 0; padding: 15px 18px; border-radius: 15px; background: #f0f8f6; font-size: 14px}
+.time-usage h3 {font-size: 15px; color: #006d5c}
+.time-usage dl {margin: 10px 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px}
+.time-usage dt,.time-usage b {font-family: var(--en); color: #076f60; font-weight: 620}
+.time-usage dd {margin: 0; color: var(--text)}
+.time-usage p {border-top: 1px solid #d8eae6; padding-top: 9px; color: var(--text)}
+.cols:has(.notes-panel) {--space: clamp(14px,1.3vw,24px); gap: var(--space)}
+@media (min-width: 811px) {
+  body:has(.notes-panel) .wrap {max-width: 1730px; width: 96%}
+  .cols:has(.notes-panel) {grid-template-columns: minmax(0,1fr) minmax(0,1.03fr) minmax(0,2.52fr) minmax(0,1.11fr)}
+  .cols:has(.notes-panel) .list {padding-inline: 10px}
+  .cols:has(.notes-panel) .wbtn {gap: 6px}
+  .cols:has(.notes-panel) .wr {padding-inline: 5px; gap: 4px}
+  .cols:has(.notes-panel) .list .row {gap: 3px}
+  .notes-panel {position: sticky; top: 86px; max-height: calc(100dvh - 100px); overflow: auto}
+  .return-strip ~ .cols .notes-panel {top: 147px; max-height: calc(100dvh - 165px)}
+}
+@media (min-width: 811px) and (max-width: 1499px) {
+  .cols:has(.notes-panel) {grid-template-columns: minmax(248px,1fr) minmax(0,2.42fr) minmax(258px,1.08fr)}
+  .study-left {display: flex; flex-direction: column-reverse; gap: var(--space)}
+  .study-left .wr {min-height: 39px}
+  .study-left .wbtn {min-height: 38px; font-size: 16px}
+}
+@media (min-width: 811px) and (max-width: 1590px) {
+  .notes-panel,.contrast-card {padding: 14px}
+  .cols:has(.notes-panel) .content,.cols:has(.notes-panel) .hero {padding-inline: 18px}
+  .cols:has(.notes-panel) .foot .desk {display: none}
+  .cols:has(.notes-panel) .verb-forms {gap: 5px}
+  .cols:has(.notes-panel) .verb-forms i {font-size: 12px}
+  .cols:has(.notes-panel) .verb-forms b {font-size: 14px}
+}
+@media (min-width: 811px) and (max-width: 1149px) {
+  body:has(.notes-panel) .wrap {max-width: 1010px}
+  .cols:has(.notes-panel) {grid-template-columns: 28% minmax(0,1fr); grid-template-rows: auto 1fr}
+  .study-left {grid-row: 1 / 3}
+  .notes-panel {grid-column: 2; position: static; max-height: none}
+  .cols:has(.notes-panel) .list .pill {padding-inline: 7px; gap: 4px}
+}
+@media (max-width: 1149px) {
+  .side-links {display: flex; gap: 7px; margin-right: auto}
+  .side-links button[data-note="write"],.side-links button[data-note="compare"] {
+    display: flex; align-items: center; gap: 4px; font-size: 13px; padding: 6px 9px;
+    background: #ffffff16; border-radius: 10px; color: white; min-height: 34px;
+  }
+  .side-links button[data-note="compare"] {display: none}
+  .return-strip ~ .cols .notes-panel {max-height: none; scroll-margin-top: 64px}
+}
+@media (max-width: 810px) {
+  .cols:has(.notes-panel) {align-items: stretch}
+  .return-strip {top: 6px; gap: 8px; padding-right: 11px; font-size: 13px}
+  .comparison-back {font-size: 15px}
+  .side-links button[data-note="compare"] {display: flex}
+  .studyright {order: -1}
+  .contrast-card {order: 0}
+  .notes-panel {order: 1; padding: 15px}
+  .notes-panel h2 {font-size: 16px; margin-bottom: 10px}
+  .note-item .ic {height: 38px; min-width: 38px; font-size: 15px}
+  #note-editor {font-size: 16px}
+}
+@media (max-width: 590px) {
+  .time-usage {padding: 13px}
+  .time-usage dl {display: block}
+  .time-usage dd + dt {margin-top: 7px}
+}

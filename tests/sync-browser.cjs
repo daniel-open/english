@@ -124,13 +124,42 @@ async function sign(p,who){
  await load(p);const sw=await get(p,'words');
  assert.ok(sw.h[12].s==='m' && sw.h[15].s==='k');assert.equal(Object.keys(sw.h).length,3);
  console.log('offline merge OK',await summary(p));
+ // The two clients are on the same word. Changes are keyed by note, including
+ // when the second client is offline and when one entry is removed later.
+ await load(p,'words/');await load(m,'words/');
+ const noteList=page=>page.locator('.note-item p').allTextContents();
+ const addNote=async(page,text)=>{
+   await page.fill('#note-editor',text);await page.click('#note-form [type=submit]');
+ };
+ assert.equal(await p.locator('.note-mode').textContent(),'随账号同步');
+ await b.ctx.setOffline(true);
+ await addNote(m,'手机离线');await m.waitForSelector('.sync-pill[data-phase=error]');
+ await addNote(p,'电脑');await sync(p);
+ await b.ctx.setOffline(false);await sync(m);
+ await load(p,'words/');
+ assert.deepEqual((await noteList(p)).sort(),['手机离线','电脑']);
+ assert.deepEqual((await noteList(m)).sort(),['手机离线','电脑']);
+ await p.locator('.note-item').filter({hasText:'电脑'}).locator('[data-note=edit]').click();
+ await addNote(p,'电脑修改');await sync(p);
+ await m.fill('#note-editor','未提交的草稿');
+ await m.click(css);await act(m,'立即同步');await sync(m);await m.click('.sync-close');
+ assert.equal(await m.inputValue('#note-editor'),'未提交的草稿');
+ assert.deepEqual((await noteList(m)).sort(),['手机离线','电脑修改']);
+ m.once('dialog',d=>d.accept());
+ await m.locator('.note-item').filter({hasText:'手机离线'}).locator('[data-note=remove]').click();await sync(m);
+ await load(p,'words/');assert.deepEqual(await noteList(p),['电脑修改']);
+ await load(p);
+ console.log('Private note merge, edit, delete, unsaved draft and offline recovery OK');
  const tab=await a.page();await load(tab,'kk/');
  await p.click(css);await act(p,'退出登录');
  await p.waitForFunction(()=>document.querySelector('.sync-pill span')?.textContent==='GitHub 登录');
  await tab.waitForFunction(()=>document.querySelector('.sync-pill span')?.textContent==='GitHub 登录');
  assert.deepEqual(await summary(p),['0','0']);assert.equal(await get(tab,'kk'),null);
  a.switchTo(1);await sign(p,1);assert.deepEqual(await summary(p),['0','0']);assert.equal(await p.locator('.sync-dialog').isVisible(),false);
- await load(p,'words/');await p.click('[data-x=rate][data-v=n]');await sync(p);
+ await load(p,'words/');
+ assert.deepEqual(await noteList(p),[]);assert.equal((await get(p,'words')).notes,undefined);
+ await addNote(p,'仅第二个账号');await sync(p);
+ await p.click('[data-x=rate][data-v=n]');await sync(p);
  assert.equal(rows[accounts[1]].words.payload['h.0'][1].s,'n');
  assert.equal(rows[accounts[0]].words.payload['h.0'],undefined);
  console.log('account switch/logout in two tabs OK');
@@ -138,6 +167,7 @@ async function sign(p,who){
  const imp={...oldW,h:{1:{s:'m',lv:0,d:20000,due:20001}}};
  await p.locator('#importer').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(imp))});
  await act(p,'确认合并');await sync(p);assert.equal(Object.keys((await get(p,'words')).h).length,2);
+ assert.deepEqual(Object.values((await get(p,'words')).notes).map(n=>n[2]),['仅第二个账号']);
  console.log('old JSON import union OK');
  await p.click(css);await act(p,'退出登录');
  await p.waitForFunction(()=>document.querySelector('.sync-pill span')?.textContent==='GitHub 登录');
@@ -145,6 +175,8 @@ async function sign(p,who){
  assert.deepEqual(errors,[]);
  console.log('relogin OK',events.length,'requests, errors',errors.length);
  await load(p,'words/');
+ assert.deepEqual(await noteList(p),['电脑修改']);
+ assert.deepEqual(Object.values((await get(p,'words')).notes).map(n=>n[2]),['电脑修改']);
  const last=await p.evaluate(()=>Study.catalog.words-1);
  await p.click('.list [data-x=groups]');
  await p.selectOption('#grange',await p.locator('#grange option').last().getAttribute('value'));

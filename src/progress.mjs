@@ -23,6 +23,14 @@ const settings = {
 const isItem = (key,id)=>key==='star'?index(id,catalog.words):key==='missed'?index(id,144):validKK(id);
 const validMark = m=>m && ['k','m','n'].includes(m.s) && index(m.lv,7)
   && Number.isSafeInteger(m.d) && Number.isSafeInteger(m.due);
+// Notes use one cell per entry. Alphabetic keys and tuples also round-trip
+// through the older clients' key filter and canonical comparison.
+function isNote(key,value){
+  return /^note[a-z]{20}$/.test(key) && Array.isArray(value) && value.length===3 &&
+    index(value[0],catalog.words) && Number.isSafeInteger(value[1]) && value[1]>0 &&
+    value[1]<=8640000000000000 && typeof value[2]==='string' && value[2].length<=2000 &&
+    value[2].trim()!=='' && !value[2].includes('\0');
+}
 // JSONB may reorder the properties of a review record on every round trip.
 const canonical = v=>JSON.stringify(v,['s','d','lv','due']);
 const same = (a,b)=>a===b || canonical(a)===canonical(b);
@@ -35,6 +43,10 @@ export function unpack(course,cells) {
     if(value===null)continue;
     if(Object.hasOwn(settings[course],key) && settings[course][key](value)){
       snapshot[key]=value;
+      continue;
+    }
+    if(course==='words' && isNote(key,value)){
+      (snapshot.notes??={})[key]=value;
       continue;
     }
     const [field,i]=key.split('.');
@@ -64,6 +76,9 @@ export function flatten(course,data) {
     for(const id of data[name])if(isItem(name,id))out[name+'.'+id]=true;
   }
   if(course==='words'){
+    for(const [key,note] of Object.entries(data.notes||{})){
+      if(isNote(key,note))out[key]=note;
+    }
     for(const [key,mark] of Object.entries(data.h||{})){
       if(!index(+key,catalog.words) || String(+key)!==key || !validMark(mark))continue;
       const {s,d,lv,due}=mark;

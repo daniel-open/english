@@ -156,3 +156,38 @@ test('lookup expansion keeps the old records and accepts the current final card'
   assert.deepEqual(unpack('words',cells),more);
   assert.deepEqual(unpack('words',{...cells,['h.'+catalog.words]:[3,mark()],['star.'+catalog.words]:[4,true]}),more);
 });
+
+test('independent notes on the same word survive merges, edits, deletion and pre-note backups',()=>{
+  const a='note'+'a'.repeat(20), b='note'+'b'.repeat(20);
+  const x=[735,100,'social events'], y=[735,101,'两个词\n换一行'];
+  const first=adopt('words',{}, {...words,notes:{[a]:x}},110);
+  const other=adopt('words',{}, {...words,notes:{[b]:y}},111);
+  const union=combine(first,other);
+  const both={...words,notes:{[a]:x,[b]:y}};
+  assert.deepEqual(unpack('words',union),both);
+  assert.deepEqual(unpack('words',adopt('words',union,words)),both);
+  assert.deepEqual(unpack('kk',union).notes,undefined);
+  const next={...words,notes:{[a]:[735,100,'updated']}};
+  const cells=edit('words',union,flatten('words',both),next,112);
+  assert.equal(cells[b][1],null);
+  assert.deepEqual(unpack('words',combine(cells,union)),next);
+  assert.deepEqual(unpack('words',combine(union,cells)),next);
+  const invalid={bad:x,[a]:[0,101,{}],[b]:[catalog.words,101,'out of range']};
+  assert.deepEqual(flatten('words',{notes:invalid}),{});
+  assert.deepEqual(unpack('words',{[b]:[99,[1,0,'bad']]}),blank('words'));
+});
+
+test('a guest with only notes must opt in before any account receives them',()=>{
+  const storage=memory(), key='note'+'x'.repeat(20);
+  const local={...blank('words'),notes:{[key]:[736,100,'during my college years']}};
+  storage.setItem(legacy.words,JSON.stringify(local));
+  const owner=createStore(storage,'owner',noop,noop);
+  assert.deepEqual(owner.current('words'),blank('words'));
+  assert.deepEqual(owner.guestInfo(),{words:local});
+  owner.mergeGuest();
+  assert.deepEqual(owner.current('words'),local);
+  assert.deepEqual(owner.backup().records.words,local);
+  const next=createStore(storage,'second',noop,noop);
+  assert.equal(next.guestInfo(),null);
+  assert.deepEqual(next.current('words'),blank('words'));
+});
