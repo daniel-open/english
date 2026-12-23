@@ -22,7 +22,8 @@ for (const kind of ['kk','words']) {
   const manifest = JSON.parse(readFileSync(file, 'utf8'));
   const shell = ['index.html','study.js','sync.css','glass.css','glass.js','icon.svg','sounds.svg','words.svg',kind + '/index.html'];
   if (kind === 'words') {
-    shell.push(...['compare.css','compare.js','contrasts.js','nuances.js','usage-lessons.js','notes.js','sense-examples.js'].map(x => 'words/' + x));
+    shell.push(...['compare.css','compare.js','contrasts.js','nuances.js','usage-lessons.js',
+      'note-format.js','notes.js','favorites.js','sense-examples.js'].map(x => 'words/' + x));
   }
   manifest.shell = Object.fromEntries(shell.map(path => [path, digest(path)]));
   manifest.version = hash(JSON.stringify([manifest.sha256, manifest.shell])).slice(0,16);

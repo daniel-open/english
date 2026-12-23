@@ -9,6 +9,7 @@ const notebook = (() => {
   const words = () => new Set(items().map(([,row]) => row[0]));
   const icon = path => '<svg class="s" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
   const pen = icon('M14 5l5 5M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z');
+  const expand = icon('M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7');
   const trash = icon('M3 6h18M9 6V3h6v3m-10 0 1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7');
   const book = icon('M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zM3 8h4m-4 4h4m-4 4h4M10 8h5m-5 4h3');
   const date = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
@@ -32,18 +33,22 @@ const notebook = (() => {
   function entry([id,[,created,text]]){
     const stamp = new Date(created);
     return '<li class="note-item" data-id="'+id+'"><div class="bar"><time datetime="'+stamp.toISOString()+'">'+
-      esc(date.format(stamp))+'</time><div class="row"><button type="button" class="ic" data-note="edit" aria-label="编辑笔记">'+pen+
+      esc(date.format(stamp))+'</time><div class="row"><button type="button" class="ic" data-note="expand" aria-label="展开笔记" aria-haspopup="dialog">'+expand+
+      '</button><button type="button" class="ic" data-note="edit" aria-label="编辑笔记">'+pen+
       '</button><button type="button" class="ic" data-note="remove" aria-label="删除笔记" aria-haspopup="dialog">'+trash+'</button></div></div>'+
-      '<p dir="auto">'+esc(text)+'</p></li>';
+      '<div class="note-rich" dir="auto">'+noteFormat.render(text)+'</div></li>';
   }
   function render(i){
     const entries = ownNotes(i), d = draft(i), value = d.edit ?? d.text;
     const mode = window.Study?.signedIn ? '随账号同步' : '仅存本机';
     return '<aside class="panel notes-panel" aria-label="我的笔记" data-word="'+i+'">'+
       '<h2>'+book+'我的笔记<span class="note-word" lang="en-US">'+esc(W[i].w)+'</span><span class="pos">'+entries.length+'</span></h2>'+
-      '<form id="note-form"><textarea id="note-editor" aria-label="给 '+esc(W[i].w)+' 写笔记" rows="4" maxlength="'+maxLength+
-      '" placeholder="写下你的造句或疑问…" dir="auto">'+esc(value)+'</textarea>'+
+      '<form id="note-form"><textarea id="note-editor" aria-label="给 '+esc(W[i].w)+' 写笔记" rows="4" maxlength="'+maxLength+'"'+(d.preview?' hidden':'')+
+      ' placeholder="写下你的造句或疑问…" dir="auto">'+esc(value)+'</textarea>'+
+      '<div id="note-draft" class="note-rich" dir="auto" tabindex="0" aria-label="笔记预览"'+(d.preview?'>'+noteFormat.render(value):' hidden>')+'</div>'+
       '<div class="bar"><span class="note-mode">'+mode+'</span>'+
+      '<button class="ic" type="button" data-note="preview"'+(value.trim()?'':' hidden')+
+      ' aria-label="'+(d.preview?'编辑原文':'预览笔记')+'">'+(d.preview?pen:I('eye'))+'</button>'+
       (d.id ? '<button type="button" data-note="cancel">取消</button>' : '')+
       '<button class="btn" type="submit" title="Ctrl / ⌘ + Enter"'+(value.trim()?'':' disabled')+'>'+I('k')+
       (d.id?'保存修改':'保存笔记')+'</button></div></form>'+
@@ -58,6 +63,19 @@ const notebook = (() => {
   function refresh(focus=false){
     document.querySelector('.notes-panel').outerHTML=render(state.at);
     if(focus)editor().focus();
+  }
+  function preview(show){
+    const el=editor(), pane=document.querySelector('#note-draft');
+    const button=el.form.querySelector('[data-note=preview]');
+    const d=draft(state.at);
+    d.preview=show;
+    drafts.set(state.at,d);
+    pane.innerHTML=show?noteFormat.render(el.value):'';
+    pane.hidden=!show;
+    el.hidden=show;
+    button.innerHTML=show?pen:I('eye');
+    button.setAttribute('aria-label',show?'编辑原文':'预览笔记');
+    (show?pane:el).focus({preventScroll:true});
   }
   function capture(){
     const el=editor();
@@ -118,12 +136,42 @@ const notebook = (() => {
   document.addEventListener('focusin',event=>{
     if(event.target.id==='note-editor' && playMode==='series')stop();
   });
+  document.addEventListener('paste',event=>{
+    const el=event.target, data=event.clipboardData;
+    if(el.id!=='note-editor' || !data)return;
+    const plain=data.getData('text/plain');
+    const text=noteFormat.fromClipboard(data.getData('text/html'),plain);
+    if(!text)return;
+    const {selectionStart:start,selectionEnd:end}=el;
+    const remaining=maxLength-el.value.length+end-start;
+    event.preventDefault();
+    if(text.length>remaining){
+      toast('每条笔记最多 '+maxLength+' 字，请分段粘贴。');
+      return;
+    }
+    const full=start===0 && end===el.value.length;
+    // Keep browser undo for a genuine paste. setRangeText also works offline.
+    if(!document.execCommand?.('insertText',false,text)){
+      el.setRangeText(text,start,end,'end');
+      el.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    if(full && /<(?:table|strong|em|code|h4|ul|ol|blockquote)\b/.test(noteFormat.render(text)))preview(true);
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.target.id!=='note-draft')return;
+    if(event.key==='Enter' && !event.repeat && !event.isComposing){
+      event.preventDefault();
+      if(event.metaKey || event.ctrlKey)editor().form.requestSubmit();
+      else preview(false);
+    }
+  });
   document.addEventListener('input',event=>{
     const el=event.target;
     if(el.id!=='note-editor')return;
     const d=draft(state.at);
     d[d.id?'edit':'text']=el.value;
     drafts.set(state.at,d);
+    el.form.querySelector('[data-note=preview]').hidden=!el.value.trim();
     el.form.querySelector('[type=submit]').disabled=!el.value.trim();
   });
   document.addEventListener('submit',event=>{
@@ -148,11 +196,12 @@ const notebook = (() => {
     const b=event.target.closest('button[data-note]');
     if(!b)return;
     const action=b.dataset.note, i=state.at, d=draft(i);
+    if(action==='preview'){preview(!d.preview);return}
     if(action==='write' || action==='compare' || action==='usage'){
       const dest=document.querySelector(action==='write'?'.notes-panel':action==='compare'?'.contrast-card':'.usage-guide');
       if(action==='compare' && dest)dest.dataset.fromY=window.scrollY;
       dest?.scrollIntoView({block:'start'});
-      if(action==='write')editor().focus({preventScroll:true});
+      if(action==='write')(d.preview?document.querySelector('#note-draft'):editor()).focus({preventScroll:true});
       return;
     }
     if(action==='cancel'){
@@ -160,10 +209,14 @@ const notebook = (() => {
     }
     const id=b.closest('.note-item')?.dataset.id, row=state.notes?.[id];
     if(!row || row[0]!==i)return;
-    if(action==='edit' && d.id===id){editor().focus();return}
+    if(action==='expand'){
+      pop('笔记 · '+esc(W[i].w),'<div class="note-rich note-expanded" dir="auto">'+noteFormat.render(row[2])+'</div>');
+      return;
+    }
+    if(action==='edit' && d.id===id){preview(false);editor().focus();return}
     const removing=action==='remove';
     if(removing || (action==='edit' && d.id && d.edit!==d.original)){
-      const accepted=await confirmChange(removing,removing?row[2]:'切换笔记后，未保存的修改会丢失。');
+      const accepted=await confirmChange(removing,removing?b.closest('.note-item').querySelector('.note-rich').innerText:'切换笔记后，未保存的修改会丢失。');
       if(!accepted){
         if(!removing && state.at===i)editor()?.focus({preventScroll:true});
         else b.focus({preventScroll:true});

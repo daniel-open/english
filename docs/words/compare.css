@@ -92,6 +92,12 @@
 .comparison-home {color: var(--purple); min-height: 38px}
 .comparison-home:hover {text-decoration: underline}
 .studyright,.study-left,.notes-panel {min-width: 0}
+.favorite-destination {
+  position: fixed; top: max(8px,env(safe-area-inset-top)); z-index: 19; pointer-events: none;
+  display: flex; align-items: center; gap: 5px; padding: 8px 11px; border-radius: 20px;
+  font-size: 14px; font-weight: 600; color: var(--purple); background: var(--control), #efeaffcc;
+  box-shadow: var(--soft-edge),var(--float); -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px);
+}
 .side-links,.side-links button {display: none}
 .study-left {display: flex; flex-direction: column; gap: var(--space)}
 .notes-panel {padding: 18px}
@@ -112,14 +118,67 @@
 #note-form [data-note="cancel"] {color: var(--text); min-height: 35px}
 .note-mode,.note-item time {font-size: 12px; color: var(--sub)}
 .note-list {list-style: none; margin: 0; padding: 0}
-.note-item {padding-top: 9px; margin-top: 16px; border-top: 1px solid var(--line)}
-.note-item .row {gap: 0; margin-right: -6px}
+.note-list:not(:empty) {margin: 15px -4px 0; padding: 2px 4px 5px}
+.note-item {
+  padding: 9px 13px 15px; border-radius: 18px; min-width: 0;
+  background: linear-gradient(138deg,#ffffffb8,#f9faff80); box-shadow: var(--soft-edge);
+}
+.note-item + .note-item {margin-top: 12px}
+.note-item > .bar {gap: 2px; margin: 0 -4px 6px 0}
+.note-item time {font-variant-numeric: tabular-nums}
+.note-item .row {gap: 0}
 .note-item .ic {color: var(--text); min-width: 30px; height: 32px; font-size: 13px}
 .note-item .ic:hover {color: var(--purple)}
 .note-item [data-note="remove"]:hover {color: var(--red); background: #fff3ef}
-.note-item p {white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; margin-top: 3px; user-select: text}
+.note-rich {
+  container-type: inline-size; min-width: 0; line-height: 1.62; color: var(--ink);
+  font-size: 15px; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text;
+}
+.note-rich p,.dbody .note-rich p {white-space: pre-wrap; margin: 0; font: inherit; color: inherit}
+.note-rich :is(h4,ul,ol,blockquote) {margin: 0; padding: 0}
+.note-rich h4 {font-size: 1.02em; text-wrap: balance; line-height: 1.55}
+.note-rich strong {color: #5132bf; font-weight: 700}
+.note-rich h4 strong {color: inherit}
+.note-rich code {padding: 1px 4px; background: #6253cc12; border-radius: 5px; font-size: .93em; color: #4733a1}
+.note-rich :is(ul,ol) {padding-inline-start: 1.4em}
+.note-rich li+li {margin-top: .35em}
+.note-rich li::marker {color: #6045c6; font-weight: 600}
+.note-rich blockquote {color: #26555a; border-inline-start: 3px solid #12968b; padding-inline-start: .7em}
+.note-rich > *+*,.dbody .note-rich > *+* {margin-top: .72em}
+.note-rich table {
+  table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0;
+  text-align: left; font-size: .95em; line-height: 1.5;
+}
+.note-rich th,.note-rich td {vertical-align: top; padding: 9px 7px; overflow-wrap: anywhere; text-wrap: pretty}
+.note-rich th {font-size: .93em; padding-block: 6px; background: #6459db11; color: #514099; font-weight: 650}
+.note-rich th:first-child {border-radius: 9px 0 0 9px}
+.note-rich th:last-child {border-radius: 0 9px 9px 0}
+.note-rich tr+tr td {border-top: 1px solid #565ba121}
+.note-rich tr:last-child td {padding-bottom: 0}
+.note-rich .note-pairs :is(td,th):first-child {width: 55%}
+.note-rich .note-pairs td {text-wrap: balance}
+.note-rich .note-pairs td:first-child {font-family: var(--en); font-weight: 500}
+.note-rich .note-pairs td:last-child {color: var(--text)}
+.note-rich td strong {color: #522bc6; background: #c6b8ff52; border-radius: 4px; padding: 0 .1em}
+.note-expanded {font-size: 17px}
+@container (max-width: 292px) {
+  .note-rich .note-pairs tr {display: grid; grid-template-columns: minmax(0,1fr)}
+  .note-rich .note-pairs thead tr {display: flex; align-items: center; gap: .45em; background: #6459db11; border-radius: 9px; padding: 5px 8px}
+  .note-rich .note-pairs th {padding: 0; background: none}
+  .note-rich .note-pairs th+th:before {content: "·"; margin-right: .45em}
+  .note-rich .note-pairs :is(td,th):first-child {width: auto}
+  .note-rich .note-pairs tr+tr {border-top: 1px solid var(--line)}
+  .note-rich .note-pairs td {border: none; padding: 8px 3px 0; font-size: 1.04em}
+  .note-rich .note-pairs td+td {padding: 2px 3px 8px; font-size: .97em}
+}
+#note-draft {
+  max-height: 42dvh; overflow-y: auto; margin-bottom: 12px; padding: 12px;
+  border-radius: 17px; background: #ffffff94; box-shadow: inset 0 0 0 1px #7766ce3b;
+}
+#note-draft:focus-visible {outline: 2px solid #7960d6}
+#note-form [data-note="preview"] {margin-left: auto; height: 34px; min-width: 32px; color: var(--purple)}
 .study-side {display: flex; flex-direction: column; min-width: 0; gap: var(--space)}
-.note-list {max-height: 42dvh; overflow-y: auto}
+.note-list {max-height: clamp(370px,60dvh,720px); overflow-y: auto}
 
 /* A small, frosted alert above the lesson, with the note kept as plain text. */
 body dialog.note-confirm {

@@ -153,8 +153,14 @@ def add_comparisons(text, embedded=False):
         text = once(text, """+card+notebook.render(i)+'</div>';""",
                     """+card+'<div class="study-side">'+notebook.render(i)+usageGuide(w)+'</div></div>';""")
         text = once(text, ".eg summary,.contrast-card button", ".eg summary,.usage-guide button,.contrast-card button")
+    if "case 'star':if(marked(i))" in text:
+        start = text.index("case 'star':if(marked(i))")
+        text = once(text, text[start:text.index("\n", start)], "case 'star':toggleFavorite(i,button);break;")
+    if ".side-links button,.eye-btn" in text:
+        text = once(text, ".side-links button,.eye-btn", ".side-links button,[data-x=star],.eye-btn")
     assets = ["", "<!-- word-comparison -->"]
-    for file in ("compare.css", "contrasts.js", "sense-examples.js", "nuances.js", "usage-lessons.js", "compare.js", "notes.js"):
+    for file in ("compare.css", "contrasts.js", "sense-examples.js", "nuances.js", "usage-lessons.js",
+                 "compare.js", "note-format.js", "notes.js", "favorites.js"):
         style = file.endswith(".css")
         if embedded:
             tag = "style" if style else "script"

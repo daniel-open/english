@@ -256,13 +256,15 @@ dialog{background:white;color:var(--ink);border:1px solid var(--line);border-rad
 <link rel="icon" href="../icon.svg" type="image/svg+xml"><meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="../sync.css?v=a8b9016e2ad3">
 <!-- word-comparison -->
-<link rel="stylesheet" href="compare.css?v=562013715b5e">
+<link rel="stylesheet" href="compare.css?v=1a82f3106e69">
 <script src="contrasts.js?v=926614d9f8ec"></script>
 <script src="sense-examples.js?v=9d75cdf7a596"></script>
 <script src="nuances.js?v=399b1728cc86"></script>
 <script src="usage-lessons.js?v=2784e970c2c5"></script>
 <script src="compare.js?v=58ed5176190a"></script>
-<script src="notes.js?v=668ee29805ec"></script>
+<script src="note-format.js?v=9c49132d852e"></script>
+<script src="notes.js?v=1422d6e5e047"></script>
+<script src="favorites.js?v=6dad7eac6ef8"></script>
 <!-- /word-comparison -->
 
 <!-- liquid-glass -->
@@ -927,7 +929,7 @@ function act(x,v,button){
  case 'sel':openWord(i,true,true);break;
  case 'open':historyOne=null;looking=true;openWord(i,false,false,view==='words'||view==='review'&&!review?lookupForm(i,query.trim().toLowerCase()):null);break;
  case 'prev':case 'next':openWord(arr[(j+(x==='next'?1:-1)+arr.length)%arr.length],false,true);break;
- case 'star':if(marked(i))state.star=state.star.filter(k=>k!==i);else state.star.push(i);save();if(view==='study'||review)study();else{if(!visible().length||pageAt*20>=visible().length)pageAt=0;library()}toast(marked(i)?'已收藏 '+W[i].w:'已取消收藏');break;
+ case 'star':toggleFavorite(i,button);break;
  case 'repeat':stop();state.repeat=state.repeat===1?3:1;save();study();break;
  case 'part':chooseForm(i);break;
  case 'form':chooseForm(activeCard().choice,i);break;
@@ -988,7 +990,7 @@ document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.isComposing)return;
  if(e.key==='Escape'){stop();if(modal.open)closeModal();else if(view==='study'&&comparisonTrail.length)returnToComparison();return}
  if(modal.open||e.target.matches('input,textarea,select'))return;let k=e.key;
- if((k===' '||k==='Enter')&&e.target.closest('.sentence-rate,.eg button,.eg summary,.usage-guide button,.contrast-card button,.contrast-card a,.return-strip button,.side-links button,.eye-btn,.veil,.verb-forms button,.usage'))return;
+ if((k===' '||k==='Enter')&&e.target.closest('.sentence-rate,.eg button,.eg summary,.usage-guide button,.contrast-card button,.contrast-card a,.return-strip button,.side-links button,[data-x=star],.eye-btn,.veil,.verb-forms button,.usage'))return;
  if(k==='/'){e.preventDefault();act('search');return}
  if(view==='study'||review){
  let x=({' ':'word',ArrowLeft:'prev',ArrowRight:'next',Enter:'hide',w:'linked','1':'n','2':'m','3':'k'})[k];
