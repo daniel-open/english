@@ -120,13 +120,13 @@ def remove_comparison_assets(text):
 
 def add_comparisons(text, embedded=False):
     """Use one set of styles, hints and player bindings for both versions."""
-    text = remove_comparison_assets(text)
+    text = remove_comparison_assets(text).replace("+timeUsage(w)+", "+usageGuide(w)+")
     if "window.renderComparison?.(w)" not in text:
         text = once(text, "+list+card+'</div>'", "+list+card+(window.renderComparison?.(w) || '')+'</div>'")
         text = once(text, " case 'line':play(", " case 'contrast':play([i],'contrast'+i,state.repeat);break;\n case 'line':play(")
         text = once(text, ".eg summary,.eye-btn", ".eg summary,.contrast-card button,.eye-btn")
     assets = ["", "<!-- word-comparison -->"]
-    for file in ("compare.css", "contrasts.js", "sense-examples.js", "compare.js", "notes.js"):
+    for file in ("compare.css", "contrasts.js", "sense-examples.js", "nuances.js", "compare.js", "notes.js"):
         style = file.endswith(".css")
         if embedded:
             tag = "style" if style else "script"

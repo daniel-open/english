@@ -190,10 +190,11 @@ dialog{background:white;color:var(--ink);border:1px solid var(--line);border-rad
 <link rel="icon" href="../icon.svg" type="image/svg+xml"><meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="../sync.css">
 <!-- word-comparison -->
-<link rel="stylesheet" href="compare.css?v=7769c0c1466d">
-<script src="contrasts.js?v=dda70483247e"></script>
+<link rel="stylesheet" href="compare.css?v=cb96fd9ccf51">
+<script src="contrasts.js?v=926614d9f8ec"></script>
 <script src="sense-examples.js?v=9d75cdf7a596"></script>
-<script src="compare.js?v=3b1fbc9b7836"></script>
+<script src="nuances.js?v=b0acbbf62ecd"></script>
+<script src="compare.js?v=9c55f9df8608"></script>
 <script src="notes.js?v=73557e7de72a"></script>
 <!-- /word-comparison -->
 </head>
@@ -664,7 +665,7 @@ function definitions(w,original,i){
  const alt=original.alt;
  const showAlt=alt&&w.w===original.w&&w.k===original.k&&(!w.senses?.some(s=>s[4]===alt[2])||w.w==='read');
  const alts=showAlt?'<div class="also">另一读法<button data-x="alt" data-aud="alt">'+I('sound')+'<i>['+alt[0]+']</i><span class="hint-slot">'+maskText('def',esc(alt[1]))+'</span></button></div>':'';
- return parts(w)+conjugations(w)+(note?'<p class="desc">'+hintText(note,w.e[example],w)+'</p>':'')+timeUsage(w)+sentence(w,example)+alts+(others.length?'<div class="also">同音词'+others.map(x=>'<button '+attr('open',x)+'><b>'+W[x].w+'</b><span class="hint-slot">'+maskText('def',esc(W[x].z))+'</span>'+I('next')+'</button>').join('')+'</div>':'');
+ return parts(w)+conjugations(w)+(note?'<p class="desc">'+hintText(note,w.e[example],w)+'</p>':'')+usageGuide(w)+sentence(w,example)+alts+(others.length?'<div class="also">同音词'+others.map(x=>'<button '+attr('open',x)+'><b>'+W[x].w+'</b><span class="hint-slot">'+maskText('def',esc(W[x].z))+'</span>'+I('next')+'</button>').join('')+'</div>':'');
 }
 
 function study(){

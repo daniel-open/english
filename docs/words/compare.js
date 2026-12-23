@@ -84,8 +84,7 @@ function contrastEntry(word, usage, phrase, sound, label, part, sense) {
     comparisonName(word, part, name, sense) + phonetic + badge + '</div>' + playerButton + '</div><p>' + esc(usage) + '</p>' + pattern + '</div>';
 }
 
-function renderComparison(card) {
-  if (typeof wordContrasts === 'undefined') return '';
+function comparisonSense(card) {
   // The headwords left, rose and found also teach a different verb's past
   // tense. After switching away from that tense, compare the underlying verb.
   const source = card.senses?.[card.choice];
@@ -94,9 +93,16 @@ function renderComparison(card) {
     const choice = parts?.findIndex(row => row[5] === card.verb) ?? -1;
     if (choice >= 0) {
       const [p, z] = parts[choice];
-      return renderComparison({w: card.verb, p, z, senses: parts, choice});
+      return {w: card.verb, p, z, senses: parts, choice};
     }
   }
+  return card;
+}
+
+function renderComparison(current) {
+  if (typeof wordContrasts === 'undefined') return '';
+  const card = comparisonSense(current);
+  const source = card.senses?.[card.choice];
   const base = card.base || card.w;
   const item = wordContrasts[base]?.[card.p + ' ' + card.z];
   if (!item) return '';
@@ -117,19 +123,39 @@ function renderComparison(card) {
     ' aria-label="显示词义和辨析">' + I('eye') + '查看辨析</button></aside>';
 }
 
-// Phrase-level distinctions supplement the examples and stay separate from
-// the learner's own notes. Keep the same masking rules as the rest of the card.
-function timeUsage(card) {
-  if (card.p !== 'n.' || !['period','year','day'].includes(card.w)) return '';
-  const options = [
-    ['when I was in college', '日常聊天，讲上大学时做过的事。'],
-    ['during my college years', '把大学那几年看作人生的一个阶段。'],
-    ['back in my college days', '回忆学生时代，有点“想当年”的味道。'],
-    ['during that period', '指前面提过的那段时间，语气比较客观。']
-  ];
-  return '<section class="time-usage" '+maskAttrs('def')+'><h3>“在我大学期间”怎么说？</h3>' +
-    '<dl>'+options.map(([phrase,context])=>'<dt lang="en-US">'+maskText('en',phrase)+'</dt><dd>'+
-      maskText('zh',context)+'</dd>').join('')+'</dl><p '+maskAttrs('en zh')+'>'+
-    '回忆大学生活时，一般不说 <i lang="en-US">my college period</i>。要说人生中的一段低谷，可以用 '+
-    '<b lang="en-US">a difficult period in my life</b>。</p></section>';
+// Mark embedded English as well as the two columns. Concealing either side
+// keeps the original line breaks, including on narrow screens.
+function usageText(text) {
+  return text.split(/([A-Za-z]+(?:[ '’.-]+[A-Za-z]+)*)/g).map((part,i) =>
+    i % 2 ? '<span lang="en-US">' + maskText('en',esc(part)) + '</span>' : esc(part)
+  ).join('');
+}
+
+function usageRow(phrase, cue) {
+  return '<dt lang="en-US">' + maskText('en',esc(phrase)) + '</dt><dd>' +
+    maskText('zh',usageText(cue)) + '</dd>';
+}
+
+function usageGuide(current) {
+  const card = comparisonSense(current);
+  const word = card.base || card.w;
+  const entry = typeof usageNotes !== 'undefined' && usageNotes[word]?.[card.p+' '+card.z];
+  if (!entry) return '';
+  const college = card.p === 'n.' && ['period','year','day'].includes(word);
+  let title = '语感与用法', lead = '', tip = entry.tip;
+  if (college) {
+    title = '“在我大学期间”怎么说？';
+    lead = '<dl>' +
+      usageRow('when I was in college', '日常聊天，讲上大学时做过的事。') +
+      usageRow('during my college years', '把大学那几年看作人生的一个阶段。') +
+      usageRow('back in my college days', '回忆学生时代，有点“想当年”的味道。') +
+      usageRow('during that period', '指前面提过的那段时间，语气比较客观。') + '</dl>';
+    tip = '回忆大学生活时，一般不说 my college period。要说人生中的一段低谷，可以用 a difficult period in my life。';
+  }
+  const pairs = Object.values(entry.pairs).map(([phrase, cue, other, difference]) =>
+    '<dl class="usage-pair">'+usageRow(phrase,cue)+usageRow(other,difference)+'</dl>'
+  ).join('');
+  return '<section class="usage-guide'+(college ? ' time-usage' : '')+'" '+maskAttrs('def')+'>' +
+    '<h3>'+title+'</h3>'+lead+pairs+
+    (tip ? '<p '+maskAttrs('en zh')+'>'+usageText(tip)+'</p>' : '')+'</section>';
 }

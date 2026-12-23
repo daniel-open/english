@@ -118,12 +118,16 @@
 .note-item .ic:hover {color: var(--purple)}
 .note-item [data-note="remove"]:hover {color: var(--red); background: #fff3ef}
 .note-item p {white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; margin-top: 3px; user-select: text}
-.time-usage {margin: 16px 0; padding: 15px 18px; border-radius: 15px; background: #f0f8f6; font-size: 14px}
-.time-usage h3 {font-size: 15px; color: #006d5c}
-.time-usage dl {margin: 10px 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px}
-.time-usage dt,.time-usage b {font-family: var(--en); color: #076f60; font-weight: 620}
-.time-usage dd {margin: 0; color: var(--text)}
-.time-usage p {border-top: 1px solid #d8eae6; padding-top: 9px; color: var(--text)}
+.usage-guide {margin: 16px 0; padding: 15px 18px; border-radius: 15px; background: #f0f8f6; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere}
+.usage-guide h3 {font-size: 15px; color: #006d5c}
+.usage-guide dl {margin: 8px 0 0; display: grid; grid-template-columns: minmax(0, 43%) 1fr; gap: 4px 16px}
+.usage-guide dl + dl,.usage-guide p {border-top: 1px solid #d8eae6; margin-top: 10px; padding-top: 10px}
+.usage-guide .usage-pair dt:nth-of-type(2) {color: #3e4165}
+.usage-guide .usage-pair dt {font-size: 15px}
+.usage-guide p [lang] {font-family: var(--en); font-weight: 580; color: #076f60}
+.usage-guide dt,.usage-guide b {font-family: var(--en); color: #076f60; font-weight: 620}
+.usage-guide dd {margin: 0; color: var(--text)}
+.usage-guide p {color: var(--text)}
 .cols:has(.notes-panel) {--space: clamp(14px,1.3vw,24px); gap: var(--space)}
 @media (min-width: 811px) {
   body:has(.notes-panel) .wrap {max-width: 1730px; width: 96%}
@@ -178,7 +182,7 @@
   #note-editor {font-size: 16px}
 }
 @media (max-width: 590px) {
-  .time-usage {padding: 13px}
-  .time-usage dl {display: block}
-  .time-usage dd + dt {margin-top: 7px}
+  .usage-guide {padding: 13px}
+  .usage-guide dl {display: block}
+  .usage-guide dd + dt {margin-top: 7px}
 }

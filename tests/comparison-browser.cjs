@@ -10,10 +10,14 @@ async function check(p) {
     const counts = {words: W.length, groups:T.length, examples:E.length, multiple:0, senses: 0, pairs: 0, synonyms: 0, clips: 0};
     const fail = why => {throw new Error(W[state.at].w + ': ' + why)};
     if (Object.keys(wordContrasts).length !== W.length) fail('dictionary size');
+    if (Object.keys(usageNotes).length !== W.length) fail('usage dictionary size');
+    const guide = document.createElement('div'), contrasts = new Set();
+    counts.guides = counts.contrasts = counts.tips = 0;
     for (const [i, word] of W.entries()) {
       state.at = i;
       const n = meanings[word.w]?.length || 1;
       if (Object.keys(wordContrasts[word.w]).length !== n) fail('sense count');
+      if (Object.keys(usageNotes[word.w]).length !== n) fail('sense guidance count');
       for (let part = 0; part < n; ++part) {
         chosenUsage = {i, part, slot: -1};
         const card = activeCard();
@@ -23,6 +27,24 @@ async function check(p) {
         const html = renderComparison(card);
         if (!html.includes('lang="en-US">' + esc(word.w) + '</strong>')) fail('source');
         if ((html.match(/data-x="compare-open"/g) || []).length !== data.choices.length || /<a[\s>]/.test(html)) fail('internal links');
+        const usage = usageNotes[word.w][card.p+' '+card.z];
+        guide.innerHTML = usageGuide(card);
+        const pairs = guide.querySelectorAll('.usage-pair');
+        if (pairs.length !== data.choices.length || Object.keys(usage.pairs).length !== pairs.length)
+          fail('missing comparison for '+card.z);
+        for (const [j, {word: peer}] of data.choices.entries()) {
+          const values = Array.from(pairs[j].children, el => el.textContent);
+          const expected = usage.pairs[peer];
+          if (values.length !== 4 || values.some((v, k) => !v.trim() || /undefined|[|*<>_]/.test(v) || v !== expected?.[k]))
+            fail('invalid or out of order usage for '+peer);
+          if (values[0] === values[2] || values[1] === values[3]) fail('no distinction for '+peer);
+          contrasts.add(JSON.stringify([values.slice(0,2),values.slice(2)].sort()));
+        }
+        if (usage.tip) {
+          if (guide.querySelector('p')?.textContent !== usage.tip) fail('missing context');
+          counts.tips++;
+        }
+        counts.guides++;
         const labels = card.z.split(/、(?![^（]*）)/);
         const set = illustratedMeanings(card);
         if (labels.length > 1) {
@@ -48,7 +70,7 @@ async function check(p) {
           if (!html.includes(esc(row.usage))) fail('missing distinction');
           const target = comparisonTarget(row.word, row.part || card.p, row.sense);
           if (!target || W[target.i].w!==row.word || !html.includes('data-x="compare-open" data-v="'+target.i+'"')) fail('unreachable '+row.word);
-          if (row.sense && target.part < 0) fail('wrong meaning for '+row.word);
+          if ((row.sense || meanings[row.word]?.length > 1) && target.part < 0) fail('wrong meaning for '+row.word);
           const sound = comparisonAudio(row.word, row.part || card.p, row.sense);
           if (sound && (!B[sound.a] || !sound.k)) fail('audio ' + row.word);
           if (sound) counts.clips++;
@@ -57,12 +79,15 @@ async function check(p) {
       }
     }
     chosenUsage = null;
+    counts.contrasts = contrasts.size;
     return counts;
   });
   assert.equal(coverage.words, catalog.words);
   assert.equal(coverage.groups, catalog.groups);
   assert.equal(coverage.examples, catalog.examples);
   assert.equal(coverage.clips, coverage.pairs);
+  assert.equal(coverage.guides, coverage.senses);
+  assert.ok(coverage.contrasts >= 3654 && coverage.tips >= 215);
   assert.ok(coverage.multiple >= 1488);
   console.log(coverage);
 
@@ -73,11 +98,15 @@ async function check(p) {
   }, word);
   const panel = p.locator('.contrast-card');
   const words = () => panel.locator('strong').allTextContents();
+  const guide = p.locator('.wordcard .usage-guide');
+  const phrases = () => guide.locator('.usage-pair dt').allTextContents();
   await show('reach');
   const open = name => panel.getByRole('button', {name:'查看 '+name+' 完整词卡',exact:true}).click();
   const goBack = () => p.locator('.comparison-back').click();
   const title = () => p.locator('.banner h2').textContent();
   const prompts = () => p.locator('.eg > .sample .quote strong').allTextContents();
+  assert.deepEqual(await phrases(), ['reach the station','arrive at the station']);
+  assert.match(await guide.textContent(), /够不到/);
   assert.deepEqual(await p.locator('.sense-title').allTextContents(),['到达','够到']);
   const lines = ['Drive along this road until you reach the river.',"I can't reach the top shelf."];
   assert.deepEqual(await prompts(), lines);
@@ -97,6 +126,7 @@ async function check(p) {
   await p.locator('.sample .coach').first().evaluate(el=>{el.open=true});
   await open('arrive');
   assert.equal(await title(),'arrive');
+  assert.deepEqual(await phrases(),['arrive at the station','reach the station']);
   assert.equal(await p.locator('.verb-forms button').count(),5);
   assert.match((await prompts())[0],/arrive at the airport/);
   await p.click('[data-x="egnext"]');
@@ -112,6 +142,17 @@ async function check(p) {
   await p.click('.usage[data-v="1"]');
   assert.equal(await p.locator('.eg > .sample').count(),1);
   assert.match((await prompts())[0],/out of reach/i);
+  assert.deepEqual(await phrases(),['within reach','within range']);
+  await show('such');
+  await open('so');
+  assert.match(await p.locator('.usage[aria-pressed=true]').textContent(),/adv.*这么/);
+  await goBack();
+  await show('lay');
+  await open('lie');
+  assert.match(await p.locator('.usage[aria-pressed=true]').textContent(),/躺/);
+  await goBack();
+  await show('suspect');
+  assert.match(await guide.textContent(),/I suspect it's true.*I doubt it's true/);
   await show('want');
   await open('would like');
   assert.equal(await title(),'would like');
@@ -155,10 +196,13 @@ async function check(p) {
   await show('share');
   await p.click('.usage[data-v="1"]');
   assert.deepEqual(await words(), ['share', 'portion', 'part']);
+  assert.match(await guide.textContent(), /This is your share/);
   await p.click('.usage[data-v="0"]');
   assert.deepEqual(await words(), ['share', 'split', 'tell']);
   await p.click('[data-x="form"][data-v="2"]');
   assert.equal(await p.locator('.banner h2').textContent(), 'shared');
+  assert.equal((await phrases())[0], 'share a pizza');
+  assert.doesNotMatch(await guide.textContent(), /This is your share/);
   assert.deepEqual(await words(), ['share', 'split', 'tell']);
   await show('lie');
   await p.click('.usage[data-v="1"]');
@@ -167,6 +211,7 @@ async function check(p) {
   await p.click('.usage[data-v="0"]');
   await p.click('[data-x="form"][data-v="0"]');
   assert.equal((await words())[0], 'find');
+  assert.match((await phrases())[0], /find/);
   await show('record');
   const clip = () => panel.locator('[data-x="contrast"]').first().getAttribute('data-v');
   const noun = await clip();
@@ -176,10 +221,19 @@ async function check(p) {
   await show('probably');
   assert.deepEqual(await words(), ['probably', 'maybe', 'likely', 'perhaps']);
   const layout = () => p.evaluate(() =>
-    ['.wordcard', '.eg', '.contrast-card', '.status', '.notes-panel'].map(selector => {
+    ['.wordcard', '.eg', '.contrast-card', '.status', '.notes-panel', '.usage-guide'].map(selector => {
       const r = document.querySelector(selector).getBoundingClientRect();
       return [r.left, r.top + scrollY, r.width, r.height];
     }));
+  // Scrolling to a control changes the sticky notebook's page coordinate.
+  // Compare every panel and the actual scroll offset across the click itself.
+  async function stableClick(button, reason) {
+    await button.scrollIntoViewIfNeeded();
+    const before = await layout(), y = await p.evaluate(() => scrollY);
+    await button.click();
+    assert.equal(await p.evaluate(() => scrollY), y, 'scroll '+reason);
+    assert.deepEqual(await layout(),before, 'movement '+reason);
+  }
   for (const width of [1849, 1650, 1500, 1499, 1440, 1366, 1280, 1240, 1239, 1150, 1149, 1024, 811, 810, 390, 320]) {
     await p.setViewportSize({width, height: 980});
     // The existing title fitter runs in the resize event before the next paint.
@@ -195,14 +249,16 @@ async function check(p) {
     if (width >= 1150) assert.ok(notes[0] > main[0] + main[2], 'notes on right '+width);
     else assert.ok(notes[1] > main[1] + main[3]);
     for (const field of ['def', 'en', 'zh']) {
-      await p.locator('.eye-btn[data-v="' + field + '"]').first().click();
+      await stableClick(p.locator('.eye-btn[data-v="' + field + '"]').first(),width+' '+field);
       assert.equal(await panel.locator('strong').first().isVisible(), field !== 'def');
+      assert.equal(await guide.isVisible(),field !== 'def');
+      assert.equal(await guide.locator('dt span').first().isVisible(),field === 'zh');
+      assert.equal(await guide.locator('dd span').first().isVisible(),field === 'en');
+      assert.equal(await guide.locator('p').isVisible(),false);
       assert.equal(await panel.locator('.contrast-phrase span').first().isVisible(), field === 'zh');
-      assert.deepEqual(await layout(), before, 'movement ' + width + ' ' + field);
     }
-    await p.locator('.eye-btn[data-v="def"]').click();
-    await panel.locator('.contrast-reveal').click();
-    assert.deepEqual(await layout(), before);
+    await stableClick(p.locator('.eye-btn[data-v="def"]'),width+' conceal');
+    await stableClick(panel.locator('.contrast-reveal'),width+' reveal');
   }
   await p.evaluate(() => { state.speed = .85; state.sentenceSpeed = .65; state.repeat = 1; });
   const progress = await p.evaluate(() => snapshot());
@@ -216,10 +272,8 @@ async function check(p) {
   for (const width of [1440,390,320]) {
     await p.setViewportSize({width,height:900});
     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    const before = await layout();
     for (const field of ['def','zh','en','en']) {
-      await p.locator('.eye-btn[data-v="'+field+'"]').last().click();
-      assert.deepEqual(await layout(),before, 'multisense layout '+field+' '+width);
+      await stableClick(p.locator('.eye-btn[data-v="'+field+'"]').last(),'multisense '+field+' '+width);
     }
     await open('arrive');
     assert.equal(await title(),'arrive');
