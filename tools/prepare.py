@@ -115,6 +115,23 @@ Study.listen('words',s=>{
     return text
 
 
+def remove_glass(text):
+    return re.sub(r"\n<!-- liquid-glass -->.*?<!-- /liquid-glass -->\n", "", text, count=1, flags=re.S)
+
+
+def add_glass(text, embedded=False):
+    """Use the same material and interaction code offline, with no network calls."""
+    text = remove_glass(text)
+    text = re.sub(r'(<meta name="theme-color" content=")#[0-9a-fA-F]+', r'\1#dde9ff', text, count=1)
+    if embedded:
+        css = (DOCS / 'glass.css').read_text(encoding="utf-8")
+        script = (DOCS / 'glass.js').read_text(encoding="utf-8")
+        assets = f"<style>\n{css}</style>\n<script>\n{script}</script>"
+    else:
+        assets = '<link rel="stylesheet" href="../glass.css">\n<script defer src="../glass.js"></script>'
+    return once(text, '</head>', f'\n<!-- liquid-glass -->\n{assets}\n<!-- /liquid-glass -->\n</head>')
+
+
 def remove_comparison_assets(text):
     start, stop = "\n<!-- word-comparison -->", "<!-- /word-comparison -->"
     if start in text:
@@ -131,8 +148,13 @@ def add_comparisons(text, embedded=False):
         text = once(text, "+list+card+'</div>'", "+list+card+(window.renderComparison?.(w) || '')+'</div>'")
         text = once(text, " case 'line':play(", " case 'contrast':play([i],'contrast'+i,state.repeat);break;\n case 'line':play(")
         text = once(text, ".eg summary,.eye-btn", ".eg summary,.contrast-card button,.eye-btn")
+    if '+usageGuide(w)+sentence(w,example)' in text:
+        text = once(text, '+usageGuide(w)+sentence(w,example)', '+sentence(w,example)')
+        text = once(text, """+card+notebook.render(i)+'</div>';""",
+                    """+card+'<div class="study-side">'+notebook.render(i)+usageGuide(w)+'</div></div>';""")
+        text = once(text, ".eg summary,.contrast-card button", ".eg summary,.usage-guide button,.contrast-card button")
     assets = ["", "<!-- word-comparison -->"]
-    for file in ("compare.css", "contrasts.js", "sense-examples.js", "nuances.js", "compare.js", "notes.js"):
+    for file in ("compare.css", "contrasts.js", "sense-examples.js", "nuances.js", "usage-lessons.js", "compare.js", "notes.js"):
         style = file.endswith(".css")
         if embedded:
             tag = "style" if style else "script"
@@ -148,11 +170,13 @@ def add_comparisons(text, embedded=False):
 
 def pack(text, kind):
     kk = kind == "kk"
+    text = remove_glass(text)
     if not kk:
         text = add_comparisons(text, embedded=True)
+    text = add_glass(text, embedded=True)
     directory = DOCS / kind
     clips, begin, end = read_var(text, "AUDIO" if kk else "B")
-    copy = text[:begin] + "@@audio@@" + text[end:]
+    copy = remove_glass(text[:begin] + "@@audio@@" + text[end:])
     if not kk:
         copy = remove_comparison_assets(copy)
     files = {}
@@ -202,6 +226,9 @@ def pack(text, kind):
         brand, section = "brand", '<nav class="navs"'
     else:
         words, examples, groups = read_var(copy, "[W,E,T]")[0]
+        pairs = read_var((DOCS / 'words' / 'usage-lessons.js').read_text(encoding="utf-8"), 'guidedPairs')[0]
+        if not all(0 <= row[3] < len(clips) for pair in pairs for row in pair[3:5]):
+            raise ValueError("This standalone lesson lacks the usage recordings. Use the current offline HTML.")
         assert len(groups) == (len(words) + 9) // 10
         assert len({word["w"] for word in words}) == len(words)
         counts = {"words": len(words), "groups": len(groups), "examples": len(examples)}
@@ -223,6 +250,7 @@ def pack(text, kind):
     copy = connect(copy, kind)
     if not kk:
         copy = add_comparisons(copy)
+    copy = add_glass(copy)
     copy = once(copy, "@@audio@@", json.dumps(clips, ensure_ascii=False, separators=(",",":")))
     if "atob(" in copy or "/Users/" in copy or "file://" in copy:
         raise ValueError("Unexpected local resource")

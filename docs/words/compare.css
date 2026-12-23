@@ -118,16 +118,50 @@
 .note-item .ic:hover {color: var(--purple)}
 .note-item [data-note="remove"]:hover {color: var(--red); background: #fff3ef}
 .note-item p {white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; margin-top: 3px; user-select: text}
-.usage-guide {margin: 16px 0; padding: 15px 18px; border-radius: 15px; background: #f0f8f6; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere}
-.usage-guide h3 {font-size: 15px; color: #006d5c}
-.usage-guide dl {margin: 8px 0 0; display: grid; grid-template-columns: minmax(0, 43%) 1fr; gap: 4px 16px}
-.usage-guide dl + dl,.usage-guide p {border-top: 1px solid #d8eae6; margin-top: 10px; padding-top: 10px}
-.usage-guide .usage-pair dt:nth-of-type(2) {color: #3e4165}
-.usage-guide .usage-pair dt {font-size: 15px}
-.usage-guide p [lang] {font-family: var(--en); font-weight: 580; color: #076f60}
-.usage-guide dt,.usage-guide b {font-family: var(--en); color: #076f60; font-weight: 620}
-.usage-guide dd {margin: 0; color: var(--text)}
-.usage-guide p {color: var(--text)}
+.study-side {display: flex; flex-direction: column; min-width: 0; gap: var(--space)}
+.note-list {max-height: 42dvh; overflow-y: auto}
+.usage-guide {
+  padding: clamp(14px,1.15vw,20px); font-size: 14px; line-height: 1.65;
+  overflow-wrap: anywhere; scroll-margin-top: 68px; color: var(--ink);
+  text-align: left; user-select: text; -webkit-user-select: text;
+}
+.usage-guide h3 {display:flex; align-items:center; gap:7px; font-size:17px}
+.usage-guide h3 svg {color: #007a70}
+#usage-speed {
+  margin-left:auto; background:#daf2ee; color:#005c56; border: 0; border-radius: 18px;
+  font:650 13px/1.2 var(--en); min-height:32px; padding: 3px 4px 3px 9px;
+}
+#usage-speed option {background:white;color:var(--ink)}
+.usage-guide article {margin-top: 13px}
+.cols:has(.usage-guide[inert]) .side-links [data-note="usage"] {visibility:hidden}
+.usage-picker {display:flex; flex-wrap:wrap; gap:6px; margin-top:12px}
+.usage-picker button {font:600 14px/1.35 var(--en); min-height:34px; padding:6px 12px; color:#373e64;
+  border-radius:20px; background:#fff9; box-shadow:inset 0 1px 1px #fff,0 1px 4px #1b30541a; overflow-wrap:anywhere}
+.usage-picker button[aria-pressed=true] {background:var(--jade,#007667); color:white; box-shadow:var(--gel)}
+.usage-guide .usage-picker + article {margin-top:11px}
+.usage-guide h4 {font-size: 15px; line-height:1.55; text-wrap:pretty}
+.usage-guide dl {margin:0}
+.usage-guide dt {margin-top:10px; font:670 16px/1.35 var(--en); letter-spacing:-.02em; color:#006a65}
+.usage-guide .usage-pair dt:nth-of-type(2) {color:#5532b7; margin-top:17px}
+.usage-guide dd {margin:3px 0 0; color:var(--text)}
+.usage-guide [lang] {font-family: var(--en)}
+.usage-reading {
+  position:relative; margin-top:8px; border-radius:16px; padding:11px 13px 10px;
+  background:#ffffff91; box-shadow:inset 0 1px 1px white,0 1px 3px #183a6010;
+}
+.usage-source {font-size:12px; color:#087266; font-weight:650; margin-right:7px}
+.usage-reading .usage-context {font-size:13px; color:#445570}
+.usage-en {margin-top:6px; color:var(--ink); font-size:16px; font-weight:620; line-height:1.4; letter-spacing:-.012em}
+.usage-zh {margin-top:5px}
+.usage-tools {display:flex; gap:6px; justify-content:flex-end; margin:5px -3px -4px 0}
+.usage-tools button {border-radius:50%; width:32px; height:32px; display:grid; place-items:center; color:var(--purple)}
+.usage-tools button .s {width:17px; height:17px}
+.usage-tools button:hover {background:#fff9}
+.usage-tools button.playing,.usage-tools button.copied {background:var(--purple);color:white}
+.usage-tip,.usage-takeaway {font-size:14px; line-height:1.74; margin:13px 0 0; color:#303858}
+.usage-guide :is(.usage-tip,.usage-takeaway) [lang] {color:#00655f; font-weight:620}
+.usage-guide .usage-takeaway {border-left:3px solid #009585; padding-left:11px}
+.usage-tip + article {margin-top:19px}
 .cols:has(.notes-panel) {--space: clamp(14px,1.3vw,24px); gap: var(--space)}
 @media (min-width: 811px) {
   body:has(.notes-panel) .wrap {max-width: 1730px; width: 96%}
@@ -136,8 +170,6 @@
   .cols:has(.notes-panel) .wbtn {gap: 6px}
   .cols:has(.notes-panel) .wr {padding-inline: 5px; gap: 4px}
   .cols:has(.notes-panel) .list .row {gap: 3px}
-  .notes-panel {position: sticky; top: 86px; max-height: calc(100dvh - 100px); overflow: auto}
-  .return-strip ~ .cols .notes-panel {top: 147px; max-height: calc(100dvh - 165px)}
 }
 @media (min-width: 811px) and (max-width: 1499px) {
   .study-left .wr {min-height: 39px}
@@ -155,12 +187,12 @@
   body:has(.notes-panel) .wrap {max-width: 1010px}
   .cols:has(.notes-panel) {grid-template-columns: 28% minmax(0,1fr); grid-template-rows: auto 1fr}
   .study-left {grid-row: 1 / 3}
-  .notes-panel {grid-column: 2; position: static; max-height: none}
+  .study-side {grid-column: 2}
   .cols:has(.notes-panel) .list .pill {padding-inline: 7px; gap: 4px}
 }
 @media (max-width: 1149px) {
   .side-links {display: flex; gap: 7px; margin-right: auto}
-  .side-links button[data-note="write"],.side-links button[data-note="compare"] {
+  .side-links button[data-note] {
     display: flex; align-items: center; gap: 4px; font-size: 13px; padding: 6px 9px;
     background: #ffffff16; border-radius: 10px; color: white; min-height: 34px;
   }
@@ -174,13 +206,18 @@
   .side-links button[data-note="compare"] {display: flex}
   .studyright {order: -1}
   .study-left .list {order: 0}
-  .notes-panel {order: 1; padding: 15px}
+  .study-side {order: 1}
+  .notes-panel {padding: 15px}
   .notes-panel h2 {font-size: 16px; margin-bottom: 10px}
   .note-item .ic {height: 38px; min-width: 38px; font-size: 15px}
   #note-editor {font-size: 16px}
 }
 @media (max-width: 590px) {
-  .usage-guide {padding: 13px}
-  .usage-guide dl {display: block}
-  .usage-guide dd + dt {margin-top: 7px}
+  .usage-guide {padding: 16px}
+  .usage-tools button {width:38px; height:38px}
+  .side-links {gap:4px}
+  .side-links button[data-note] {padding-inline:7px}
+}
+@media (max-width: 415px) {
+  .side-links button .s {display:none}
 }

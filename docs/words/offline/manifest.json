@@ -1,12 +1,12 @@
 {
-  "size": 227138534,
-  "sha256": "441b26500a55c8b5e280079b3c90b062c8fae81a22357b3d158ba1a2789308dd",
-  "index": "audio-1bc80dde2081e085.json",
+  "size": 228484587,
+  "sha256": "51908ac39eb7a54eb55dd0c1bda1f0143b650e01b77076ed67ee3da46c5b7512",
+  "index": "audio-9a8d400a8aff2684.json",
   "blocks": [
     [
-      "e1236c06fbf3cbb62ba05bc22108e486a6916cef8d68c319ad941f938051455e",
-      2812731,
-      1013376
+      "6138f2282236e3b75db68eb7a3372a1135f65e53674cba0b1fcd40a0d34b0ed0",
+      2866998,
+      1033772
     ],
     [
       "bc7cbe4cc6cb8ee6cac7e2dcd36a0605bad17e077a4a01c84d4eb0194c0fe811",
@@ -274,30 +274,33 @@
       2626756
     ],
     [
-      "b656976f3dbc3c3ef606f3b43698dfe9a6b38fe0d91f6ed9b461bf43b0e27580",
-      307662,
-      192158
+      "a3c7a0210def85287b05b9e30272d51afb9f42606ba30987d2d4143b0b88d0e0",
+      1599078,
+      1051245
     ],
     [
-      "25e58983af5c84fa5f4982accf5c3a3169660c099b8c91369cde842284707c51",
-      1392676,
-      423115
+      "7afd5da7599dfebf4aa45d511826500fea38a7d49636b0f6a56c3d0e359b7bdf",
+      1393046,
+      423210
     ]
   ],
   "shell": {
-    "index.html": "f9ea3cf9d59c4e96278ddae6ee0f1f23296e3e29830ddfa98eefa5a824a74138",
+    "index.html": "67ce8400cc482054a0131021c430bef0cd485371cc998363150556003b8b4a4d",
     "study.js": "781e6c52091443772b335f5710d34ac5893d1c970bccd3cc20091c240a3e2b74",
     "sync.css": "a8b9016e2ad3ace121ffa4cce62a1b29cc72fadee7b3654414be8e420fce726f",
+    "glass.css": "cbdb9f028212a5c03ede1cc4b7004a44e862970ddf5b3a5075b7938774657ddb",
+    "glass.js": "2f28af7f012c5fc275ecf6c749a8658f98e90b4f5b08ba1fc3d5ca5f394bf4d8",
     "icon.svg": "1eb8b43fb0d82a3dd7cf08aef341715dac4ff029fd6c4203395bf5db54fbb393",
     "sounds.svg": "36bd0484ec353f21f1fba210bf0564539638f22b388359ce360eb55af093cdcc",
     "words.svg": "590e28e8629fa88eb1a6b3f76231df8fe130096551856f95c275f0fe87fcbde1",
-    "words/index.html": "bd9eb7647d8b880a6da9c6b3812b18dc1a3fe88fa71863f794ab27d769ae92da",
-    "words/compare.css": "36a7effaeb666d28a5037a8a58c77b4ac44ecbd222bee81b447fb72c9d40396d",
-    "words/compare.js": "9c55f9df86084bb4aeb25f8781d49e2bcf268cbcca9166f07f2d1a5379217c15",
+    "words/index.html": "774beff92644a831dee245fe1697effef8f232a81274fe40a33e6e3b6b60a997",
+    "words/compare.css": "2d39500126630920fe78fc749c8fe488429761cc50c9c6f5424ecd72e137547e",
+    "words/compare.js": "58ed5176190adf5ddd1fc963baff51de47345fff9064e4792384d9d30676ae24",
     "words/contrasts.js": "926614d9f8ec2c5de178b41e3f6a3323899204a46288abec0443be5e12b1d820",
-    "words/nuances.js": "b0acbbf62ecd1fada1a2f7aa9901bb959501c6a99e68211a058306eb0fb6a5d3",
-    "words/notes.js": "73557e7de72a95415d18b0af583aada2d1ecbcebd5d88f154b546eb3e6f6e5b8",
+    "words/nuances.js": "399b1728cc86b72b2ed5823c98ede543ecadbf51618ba227992a76ab65afa0df",
+    "words/usage-lessons.js": "2784e970c2c517ec1037bc4d99bbff174f93841a2326ffdb86a927e048b552fd",
+    "words/notes.js": "6a1713768b21ca1d00e2da2f18f4f92de44a5553563e7565635ad5799cef6b01",
     "words/sense-examples.js": "9d75cdf7a5966003e1b7e108e62b9e615cc60fbfea38ccbd0180440caac0ee92"
   },
-  "version": "3513099f0dc76dcf"
+  "version": "5b25bcf691aeb38a"
 }

@@ -752,7 +752,7 @@ const usageNotes = {
   "further": {"adj. 进一步的、更多的":{"pairs":{"additional":["further details","后续或更深入","additional details","另外补充的"]}},"adv. 更远、进一步":{"pairs":{"farther":["walk further","更远，也可指进一步","walk farther","美式常说实际距离更远"]}}},
   "body": {"n. 身体":{"pairs":{"physique":["a healthy body","身体整体","an athletic physique","体格和肌肉外形"],"figure":["the human body","整个身体","a slim figure","身材轮廓"]}}},
   "require": {"v. 需要、要求":{"pairs":{"need":["require a deposit","明文要求","need a deposit","实际需要"]}}},
-  "general": {"adj. 一般的、总体的":{"pairs":{"common":["a general rule","普遍适用","a common rule","常见惯例"]}},"n. 将军":{"pairs":{"officer":["an army general","将军的军衔","an army officer","军官统称"]}}},
+  "general": {"adj. 一般的、总体的":{"pairs":{"common":["a general rule","通常都这样做，个别情况可以例外。","a common rule","很多地方都有同样的规定。"]}},"n. 将军":{"pairs":{"officer":["an army general","将军的军衔","an army officer","军官统称"]}}},
   "appear": {"v. 出现、似乎":{"pairs":{"seem":["you appear tired","较正式，常据外表判断","you seem tired","日常印象"]}}},
   "toward": {"prep. 朝、向":{"pairs":{"in the direction of":["walk toward the exit","简洁说朝着","walk in the direction of the exit","完整说往那个方向"]}}},
   "individual": {"n. 个人":{"pairs":{"person":["one individual","正式或突出单个个体","one person","普通说人"]}},"adj. 个人的":{"pairs":{"personal":["individual needs","个人各自的需要","personal needs","涉及私人生活的需要"]}}},

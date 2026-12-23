@@ -33,7 +33,15 @@ async function check(p) {
         if (pairs.length !== data.choices.length || Object.keys(usage.pairs).length !== pairs.length)
           fail('missing comparison for '+card.z);
         for (const [j, {word: peer}] of data.choices.entries()) {
-          const values = Array.from(pairs[j].children, el => el.textContent);
+          const values = Array.from(pairs[j].querySelectorAll('dt,.usage-cue'), el => el.textContent);
+          const examples = pairs[j].querySelectorAll('.usage-reading');
+          if (examples.length !== 2) fail('missing context for '+peer);
+          for (const example of examples) {
+            for (const selector of ['.usage-en','.usage-zh','.usage-context'])
+              if (!example.querySelector(selector)?.textContent.trim()) fail('incomplete example');
+            const clip = Number(example.querySelector('[data-x=line]').dataset.v);
+            if (!B[clip] || !sentenceClips.has(clip)) fail('missing sentence recording');
+          }
           const expected = usage.pairs[peer];
           if (values.length !== 4 || values.some((v, k) => !v.trim() || /undefined|[|*<>_]/.test(v) || v !== expected?.[k]))
             fail('invalid or out of order usage for '+peer);
@@ -41,7 +49,7 @@ async function check(p) {
           contrasts.add(JSON.stringify([values.slice(0,2),values.slice(2)].sort()));
         }
         if (usage.tip) {
-          if (guide.querySelector('p')?.textContent !== usage.tip) fail('missing context');
+          if (guide.querySelector('.usage-tip')?.textContent !== usage.tip) fail('missing context');
           counts.tips++;
         }
         counts.guides++;
@@ -98,7 +106,7 @@ async function check(p) {
   }, word);
   const panel = p.locator('.contrast-card');
   const words = () => panel.locator('strong').allTextContents();
-  const guide = p.locator('.wordcard .usage-guide');
+  const guide = p.locator('.study-side .notes-panel + .usage-guide');
   const phrases = () => guide.locator('.usage-pair dt').allTextContents();
   await show('reach');
   const open = name => panel.getByRole('button', {name:'查看 '+name+' 完整词卡',exact:true}).click();
@@ -225,7 +233,6 @@ async function check(p) {
       const r = document.querySelector(selector).getBoundingClientRect();
       return [r.left, r.top + scrollY, r.width, r.height];
     }));
-  // Scrolling to a control changes the sticky notebook's page coordinate.
   // Compare every panel and the actual scroll offset across the click itself.
   async function stableClick(button, reason) {
     await button.scrollIntoViewIfNeeded();
@@ -239,7 +246,11 @@ async function check(p) {
     // The existing title fitter runs in the resize event before the next paint.
     await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const before = await layout();
-    const [main,, rail,, notes,, group] = before;
+    const [main,, rail,, notes, usage, group] = before;
+    assert.equal(usage[0], notes[0], 'guide aligned with notes at '+width);
+    assert.equal(usage[2], notes[2], 'guide fits the same column at '+width);
+    assert.ok(usage[1] > notes[1] + notes[3], 'guide below notes at '+width);
+    assert.equal(await p.locator('.wordcard .usage-guide').count(),0);
     assert.equal(rail[0], group[0], 'same left edge '+width);
     assert.equal(rail[2], group[2], 'same column width '+width);
     assert.ok(rail[1] > group[1] + group[3], 'comparison below word group '+width);
@@ -257,7 +268,7 @@ async function check(p) {
       assert.equal(await guide.isVisible(),field !== 'def');
       assert.equal(await guide.locator('dt span').first().isVisible(),field === 'zh');
       assert.equal(await guide.locator('dd span').first().isVisible(),field === 'en');
-      assert.equal(await guide.locator('p').isVisible(),false);
+      assert.equal(await guide.locator('.usage-tip').isVisible(),false);
       assert.equal(await panel.locator('.contrast-phrase span').first().isVisible(), field === 'zh');
     }
     await stableClick(p.locator('.eye-btn[data-v="def"]'),width+' conceal');
@@ -284,6 +295,30 @@ async function check(p) {
     await goBack();
     assert.deepEqual(await prompts(),lines);
   }
+  await show('general');
+  assert.match(await guide.innerText(), /上课不能用手机/);
+  const scene = guide.locator('.usage-reading').first();
+  assert.match(await scene.innerText(), /As a general rule/);
+  await scene.locator('[data-x=copy-usage]').click();
+  assert.equal(await p.evaluate(()=>window.copied),await scene.locator('.usage-en').textContent());
+  await guide.locator('#usage-speed').selectOption('0.65');
+  assert.equal(await p.locator('#sentenceSpeed').inputValue(),'0.65');
+  await scene.locator('[data-x=line]').click();
+  await p.waitForFunction(()=>player.currentTime>0 && !player.paused && player.playbackRate===.65);
+  await p.selectOption('#sentenceSpeed','0.7');
+  assert.equal(await guide.locator('#usage-speed').inputValue(),'0.7');
+  await p.click('.usage[data-v="1"]');
+  assert.match(await guide.innerText(),/军衔/);
+  assert.doesNotMatch(await guide.innerText(),/上课/);
+  await show('social');
+  await p.click('[data-note=usage]');
+  assert.ok((await guide.boundingBox()).y < 160);
+  await guide.locator('.usage-picker button').last().click();
+  assert.equal(await guide.locator('article:visible').count(),1);
+  assert.match(await guide.innerText(), /sociable person/);
+  await open('communal');
+  await goBack();
+  assert.match(await guide.innerText(), /sociable person/);
   await show('Monday');
   assert.match(await panel.locator('h2').textContent(), /易混词/);
   console.log('Senses, forms, masks, responsive layout, clip playback and progress OK');

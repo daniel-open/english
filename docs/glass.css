@@ -1,0 +1,301 @@
+/* The same four materials serve the landing page and both standalone lessons. */
+html:root {
+  color-scheme:light;
+  --ink:#171f41; --text:#424b68; --sub:#535d79; --dull:#505b79;
+  --purple:#5135ce; --brand:#543bdb; --brandD:#422bb6; --green:#007969;
+  --line:#6569a226; --stroke:var(--line); --pale:#e6e5ffbd;
+  --glass-edge:inset 0 1.5px 1px #fff, inset 1.5px 0 2px #ffffffc7, inset -1px -1.5px 2px #ffffffbf,
+    inset -3px -4px 8px #566ab50e, inset 1px 3px 4px #fff7;
+  --float:0 22px 55px -22px #314e9947,0 7px 17px -8px #405d9933,0 1px 2px #485c9720;
+  --soft-edge:inset 0 1px 1px #fff, inset 1px 0 1px #ffffff73, inset -1px -1px 1px #ffffff80,
+    0 2px 6px #334e8b0d, 0 1px 1px #334e8b12;
+  --window:linear-gradient(137deg,#ffffffad,#ffffff52 36%,#ffffff78 74%,#f6fcff9c);
+  --control:linear-gradient(153deg,#ffffffdf,#f9faff7a 68%,#ffffffab);
+  --gel:inset 0 1.5px 1px #ffffffb8,inset 1px 0 2px #ffffff5e,inset 0 -2px 3px #14054d26,
+    0 5px 14px -6px #26379f61,0 1px 2px #24336819;
+  --violet:linear-gradient(162deg,#897aff 0%,#6247eb 30%,#5031c9 82%,#7554e5);
+  --jade:linear-gradient(162deg,#27c4b8,#008979 36%,#007060 86%,#009584);
+  --frost:blur(24px) saturate(145%);
+  background:#dde9ff; color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+html body {background:transparent; color:var(--ink); min-height:100vh; isolation:isolate}
+body::before,.liquid-sky {content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden}
+body::before {
+  z-index:-2;
+  background:radial-gradient(ellipse at 5% 18%,#fcfdff 1%,transparent 42%),
+    radial-gradient(ellipse at 93% 5%,#ffd1dd,transparent 37%),
+    radial-gradient(ellipse at 35% 110%,#6fe2e7,transparent 66%),
+    linear-gradient(119deg,#9acbfd,#d0d6ff 49%,#efd9ff 76%,#fff5ce);
+}
+.liquid-sky svg {display:block}
+header,body header {
+  border-bottom:1px solid #ffffff94; background:linear-gradient(#ffffffad,#ffffff78);
+  box-shadow:inset 0 -1px 1px #fffa,0 4px 20px -7px #3a477924;
+  -webkit-backdrop-filter:var(--frost); backdrop-filter:var(--header-lens,var(--frost));
+}
+header :is(.brand,.logo)>:is(svg,img) {filter:drop-shadow(0 3px 4px #4034af30)}
+header nav {position:relative; isolation:isolate}
+header nav button {border-radius:100px}
+header nav button[aria-current]::after,header .navbtn[aria-current=page]::after {display:none}
+header nav button[aria-current=page] {color:#4529c8}
+header nav.liquid-tabs::before {
+  content:""; position:absolute; pointer-events:none; z-index:-1;
+  left:0; top:50%; transform:translate(var(--tab-x),-50%);
+  width:var(--tab-w); height:min(80%,42px); border-radius:100px;
+  background:linear-gradient(148deg,#fff,#eeedff94 64%,#ffffffbd);
+  box-shadow:var(--glass-edge),0 3px 11px #4c48841f,0 0 0 1px #7661f318;
+  transition:transform .42s cubic-bezier(.2,.8,.24,1.08),width .37s cubic-bezier(.2,.8,.24,1.08);
+}
+header nav button[aria-current=page] {background:transparent}
+header .sync-pill, header .headBtn, header .help, .btn.light, .actions button.light, .rate-stepper, .pager .btn, .sync-dialog .sync-btn:not(.sync-primary,.sync-logout),.return-strip {
+  background:var(--control); border-color:#ffffffcb; box-shadow:var(--soft-edge);
+  border-radius:30px;
+}
+header .sync-pill {color:#262553; box-shadow:var(--soft-edge),0 3px 13px #38305c0d}
+header button.offline-open,.account-tools>button {border-radius:25px}
+header button.offline-open {color:#403e68}
+header button:hover:not([aria-current],.sync-pill,.brand,.logo,.goal) {background-color:#ffffff61}
+:is(header .course-back,.sync-close:hover,.dialog-title button:hover,.ic:hover,.iconbtn:hover,.eye-btn:hover) {border-radius:50%}
+:is(.brand,.logo,.headline h1,.heading h1) {color:#141b41}
+:is(.headline,.heading) h1 {letter-spacing:-.036em; text-shadow:0 2px 4px #fff8}
+:where(.liquid-tabs,.top) button {touch-action:manipulation}
+body :is(.panel,.course,.return-strip,dialog,.tile) {
+  --shine:radial-gradient(270px circle at var(--glint-x,-350px) var(--glint-y,-350px),#ffffff73,transparent 88%);
+}
+body :is(.panel,.course,.return-strip,dialog), body dialog.sync-dialog {
+  --glint-x:-350px; --glint-y:-350px;
+  background:var(--shine),var(--window),#f9fcff36;
+  -webkit-backdrop-filter:var(--frost); backdrop-filter:var(--frost);
+  box-shadow:var(--glass-edge),var(--float); border-color:#ffffffc2; border-radius:26px;
+}
+body :is(.wordcard,.deck) {background:linear-gradient(124deg,#ffffffad,#fafbff7d 42%,#ffffffaa),#fcfdff61}
+body :is(.contrast-card,.usage-guide) {background:var(--shine),linear-gradient(134deg,#ffffffba,#ffffff73 56%,#f7ffffa8),#e6f4ff4d}
+body .usage-guide {background:var(--shine),linear-gradient(152deg,#f6fffecc,#f3fffda1 53%,#fcffffb3),#d2fff535}
+body .return-strip {border-radius:100px; background-color:#f1f5ff9c}
+body dialog, body dialog.sync-dialog {
+  background:linear-gradient(132deg,#ffffffee,#f9fbffd9 48%,#edefffde);
+  box-shadow:var(--glass-edge),0 26px 105px #19285242,0 8px 28px #2634721c;
+}
+body dialog::backdrop,body dialog.sync-dialog::backdrop {
+  background:#15245545; -webkit-backdrop-filter:blur(8px) saturate(115%); backdrop-filter:blur(8px) saturate(115%);
+}
+dialog :is(.sync-bar,.dtop,.head) {background:#f8faffdb;border-color:var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+body .course {
+  backdrop-filter:var(--course-lens,var(--frost));
+  background:var(--shine),linear-gradient(155deg,#ffffff85,#ffffff40 38%,#ffffffa8 72%,#ffffff78);
+  border-radius:32px; transition:box-shadow .3s ease,transform .4s cubic-bezier(.2,.85,.25,1.22);
+}
+body .course .art {
+  background:radial-gradient(90% 115% at 50% 100%,#ffffffe0,transparent 77%),
+    linear-gradient(132deg,#d0c0ff4d,#9492ff40 65%,#c97cff2e);
+  border-bottom:1px solid #fff9; box-shadow:inset 0 2px 3px #fff9;
+}
+body .course.words .art {
+  background:radial-gradient(90% 115% at 50% 100%,#ffffffe0,transparent 77%),
+    linear-gradient(145deg,#8defce58,#3ee5e33d 68%,#fff4c35e);
+}
+body .course .intro {color:var(--text)}
+body .course .track,.panel .track {box-shadow:inset 0 1px 2px #3a488827; background:#7482b61d}
+body .course .go,.btn:not(.light),.comparison-back,dialog .sync-primary,
+button.tile.sel,.lessonTabs button[aria-pressed=true]:active {
+  background:var(--violet); box-shadow:var(--gel); color:white; border-color:#6b60d077;
+}
+body .course .go,body .status button,.btn,.comparison-back {border-radius:99px}
+body .course.words .go,body .status button.k,body .con button.tile.sel {
+  background:var(--jade); box-shadow:var(--gel); border-color:#057c7955; color:white;
+}
+
+/* The listening surface is a tinted lens. The arc stays behind the glyphs. */
+body :is(.wordcard .hero,.stage,.night,.quizhero) {
+  --glint-x:-350px; --glint-y:-350px;
+  --glow:#8aaaff; --deep:#33227e; --mid:#5449bd; --far:#7879f9;
+  background:
+    radial-gradient(circle 230px at var(--glint-x) var(--glint-y),#d8fbff3d,transparent 98%),
+    radial-gradient(ellipse 52% 117% at 103% 19%,#c5fbffbd,transparent 57%),
+    radial-gradient(ellipse 65% 125% at 8% -42%,var(--glow),transparent 82%),
+    radial-gradient(ellipse 69% 110% at 90% 143%,var(--far),transparent 83%),
+    linear-gradient(130deg,var(--mid),var(--deep) 46%,var(--mid) 102%);
+  isolation:isolate; overflow:hidden; position:relative; border-radius:25px; color:white;
+  box-shadow:inset 0 2px 2px #fff9,inset 1px 0 2px #e2edffb3,inset -2px -3px 4px #cbd9ff80,
+    inset 0 -4px 10px #1e10532e,0 6px 19px -10px #3824a554;
+}
+body .stage.alt {--glow:#52e0cc; --deep:#064755; --mid:#006b78; --far:#06a893}
+body :is(.wordcard .hero,.stage,.night,.quizhero)::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none; inset:0; border-radius:inherit;
+  -webkit-mask-image:none; mask-image:none;
+  background:
+    radial-gradient(ellipse 63% 129% at 87% -39%,transparent 66%,#ffffff17 75%,#c5e1ff52 75.5%,#f0faff24 75.9%,transparent 81%),
+    radial-gradient(ellipse 47% 160% at 104% 62%,#8dbeff38 9%,#b1ceff0d 72%,#d1eaff49 73%,transparent 73.4%),
+    radial-gradient(ellipse 76% 88% at 20% 133%,transparent 60%,#efdeff17 80%,#ffcffa38 80.4%,transparent 81%),
+    linear-gradient(117deg,#fff2,transparent 25%,transparent 64%,#fff1 83%,transparent);
+}
+body .wordcard .hero:after {opacity:.55}
+:is(.wordcard .banner,.stage .art)>svg {filter:drop-shadow(0 8px 9px #0e094e32)}
+.banner h2,.stage .symbolBig {text-shadow:0 3px 10px #150b5026}
+.wordcard .banner strong,.stage .tiny {color:#f3f4ff}
+body :is(.mainPlay,.stage .play,.night .bigListen) {
+  background:radial-gradient(80% 58% at 39% 7%,#fff8cd,transparent 92%),linear-gradient(145deg,#ffe186,#ffb343 75%,#ffd883);
+  border:none; color:#2c1e57;
+  box-shadow:inset 0 2px 2px #fffac9,inset 1px -2px 3px #ffde8e,0 4px 9px #1b064b30,0 0 0 4px #ffffff16;
+}
+body :is(.hero .ic,.hero select,.hero .repeat,.stage .rate,.stage .loops,.stage .iconbtn,.side-links button[data-note],.night .iconbtn) {
+  background:linear-gradient(149deg,#ffffff36,#ffffff0a 78%),#24195c30; color:white;
+  border-color:#ffffff54; box-shadow:inset 0 1px 1px #ffffff59,inset 0 -1px 1px #ffffff20,0 2px 8px #130a521a;
+  border-radius:32px;
+}
+body .hero .ic.starred,body .stage .iconbtn.sel,body .hero .repeat.on,body .stage .loops.on {background:#ffde9f;color:#3b2253}
+
+/* Small clear controls over the diffuse reading surface. */
+body :is(.wr,.entry) {border-color:#4c65ac20}
+body .wr.sel,body .wr.sel:hover,body .chip[aria-pressed=true],body .chip.on,
+body .usage[aria-pressed=true],body .gp.sel,body .verb-forms button[aria-pressed=true] {
+  background:linear-gradient(125deg,#d2ccffba,#eae4ffcf 64%,#f8f6ffdc);
+  box-shadow:inset 0 1px 2px #fff,0 0 0 1px #7150e442,0 3px 8px #48449c0d;
+  border-color:transparent; color:#3924a0;
+}
+body .wr.sel,body .wr:hover {border-radius:16px}
+.wr.sel .wbtn,.wr.sel>.ic {color:#452acc}
+.wr.sel .num {color:#54479a}
+body :is(.contrast-card h2 + .contrast-entry,.deck .tip,.eg,.more-notes,.scene,.usage-reading) {
+  background:linear-gradient(155deg,#ffffffad,#ffffff61);
+  box-shadow:var(--soft-edge);
+}
+body .eg {
+  background:linear-gradient(140deg,#f6f7ffc4,#e7e7ffa8 62%,#f8faff96);
+  border-radius:20px;
+}
+body .eg .sample + .sample,body .eg .more-samples,.eg .sentence-rate,.list .endbar {border-color:#43439b21}
+body .eg .scene {border-radius:14px; background-color:#ffffff30}
+body .eg .quote small {color:var(--text)}
+body .contrast-card h2 + .contrast-entry {border-radius:16px}
+body .contrast-entry {border-top-color:#6b6eb62b}
+body .usage-reading {background-color:#ffffff28}
+body :is(.pill,.rate-preset,.usage-tools button,.eg .copy-line,.eg .read-line,.eg .eye-btn[aria-pressed=true],#usage-speed) {
+  background:linear-gradient(146deg,#fff9,#efeaff8c),#c8c0ff7d;
+  border-radius:22px; box-shadow:var(--soft-edge);color:#4b33bf;
+}
+body #usage-speed {background-color:#84e4d7c2;color:#035b55}
+body :is(.usage-tools button.playing,.usage-tools button.copied,.eg .copy-line.copied,.eg .read-line.playing) {
+  background:var(--violet); box-shadow:var(--gel); color:white;
+}
+body .guide-switch i {box-shadow:inset 0 1px 3px #12244825}
+body .guide-switch i::after {box-shadow:0 1px 3px #1c21404d}
+body .usage,.verb-forms button:not([aria-pressed=true]),body :is(.gp,.chip,.select,.options button,.answer,.practice,.word,.swap,.compare,.follow):not(.right,.wrong,.correct,.sel,.now,.on,[aria-pressed=true]) {
+  border-color:#ffffffa8; background:var(--control); box-shadow:var(--soft-edge);
+}
+body .usage,body .chip,body .select {border-radius:24px}
+body .status button.n {border-color:#ffb6a580; background:linear-gradient(155deg,#ffffffdb,#ffe3e0a1),#fff6f1a8; color:#ae362e; box-shadow:var(--soft-edge)}
+body .status button.m {border-color:#f6bf7470; background:linear-gradient(155deg,#ffffffd1,#fff0c490),#fff7e2bb; color:#904500; box-shadow:var(--soft-edge)}
+body #note-editor,body .input,body input[type=search] {
+  border:1px solid #576d9c2e; border-radius:17px; color:var(--ink);
+  background:linear-gradient(160deg,#edefff6b,#fff9),#ffffff4d;
+  box-shadow:inset 0 2px 6px #293e7921,0 1px 1px #fff9;
+}
+body .input input {border:none; box-shadow:none; background:none}
+body #note-editor::placeholder {color:#626884}
+body #note-editor:focus,body .input:focus-within {border-color:#694bda8a; background:#ffffffc9; box-shadow:0 0 0 3px #7f71e027}
+body .sync-dialog .sync-btn.sync-primary {border-radius:30px; background:var(--violet); color:white}
+body dialog.sync-dialog .sync-bar {background:transparent}
+body dialog :is(.offline-tabs,.sync-close) {box-shadow:var(--soft-edge);border-radius:24px}
+body dialog .offline-tabs {background:#777fa322}
+body dialog .offline-tabs button {border-radius:23px}
+body dialog .offline-tabs button[aria-pressed=true] {box-shadow:var(--soft-edge); background:var(--control)}
+body :is(.toast,#toast) {
+  background:#242044d9; color:#fff; -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-radius:28px; box-shadow:var(--gel);
+}
+
+/* KK chart and player */
+body button.tile {
+  --glint-x:-350px;--glint-y:-350px;
+  background:var(--shine),linear-gradient(145deg,#ffffffa3,#f1f3ff3b 52%,#fff7),#f8faff44;
+  -webkit-backdrop-filter:blur(13px) saturate(135%); backdrop-filter:var(--tile-lens,blur(13px) saturate(135%));
+  border:1px solid #ffffffa6; box-shadow:var(--glass-edge),0 6px 12px -6px #273c7830;
+  border-radius:20px;
+}
+body button.tile small {color:#334161}
+body .tile:not(.sel) .phon {color:#5031bc}
+body .tile.c:not(.sel) .phon {color:#006755}
+body .tile.sel,body .con .tile.sel {box-shadow:var(--gel),0 6px 17px -5px #464bc463}
+body .deck .tip {background-color:#cfc7ff6b}
+body .deck:has(.alt) .tip {background-color:#abefdd87}
+body .lessonTabs {
+  background:#bdc8e95e; border-radius:24px; box-shadow:inset 0 1px 3px #28418d1f,0 1px 1px #fff8;
+  -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px);
+}
+body .lessonTabs button {border-radius:22px}
+body .lessonTabs button[aria-pressed=true] {background:var(--control); box-shadow:var(--glass-edge),0 2px 6px #576e9a1f}
+body .deck .core .word {background-color:#ebe9ffa6}
+body .deck .word.now,body .prword.now,body .compare.now {box-shadow:inset 0 0 0 2px #9072f4}
+body .btn.ok {background:#d6fff1e0; color:#00665d;box-shadow:var(--soft-edge)}
+body .mini {
+  background:linear-gradient(115deg,#353592ec,#442d87dd),#302d7342;
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+  border-radius:25px 25px 0 0; box-shadow:inset 0 2px 2px #ffffff94,0 -4px 26px #1b175326;
+}
+body .mini .play {box-shadow:var(--gel)}
+body .deck.open {border-radius:27px 27px 0 0; background-color:#f2f7ffcc}
+@media (max-width:810px) {
+  body :is(.panel,.course,dialog),body dialog.sync-dialog {border-radius:24px}
+  body :is(.wordcard .hero,.night,.stage) {border-radius:23px}
+  body .wordcard .hero .bar {padding-bottom:4px}
+  body button.tile {border-radius:17px}
+  body .lessonTabs {background-color:#e0e5f7df}
+  header nav.liquid-tabs::before {box-shadow:var(--glass-edge),0 2px 9px #33387b17,0 0 0 1px #7252de21}
+  header nav button {justify-content:center;flex:1}
+  header .navbtn {padding:0}
+  .usage-guide .usage-context {font-size:14px}
+}
+@media (max-width:380px) {
+  body :is(.wordcard,.study-left,.study-side) .hero .bar .row {gap:3px}
+  body .return-strip {border-radius:21px}
+}
+@media (hover:hover) {
+  body .course:hover {transform:translateY(-5px); box-shadow:var(--glass-edge),0 20px 46px -14px #2b3d8254}
+  body :is(.chip,.gp,.wr,.usage,.entry,.word,.tile,.answer,.options button,.verb-forms button):not([aria-pressed=true],.sel,.now,.right,.wrong,.correct):hover {
+    background-color:#ffffffb3;
+  }
+  body .usage-tools button:hover {background-color:white}
+}
+@media (prefers-reduced-motion:no-preference) {
+  button, .sync-pill, .course-back, .course .go {
+    transition:background-color .2s,box-shadow .24s,color .18s,scale .25s cubic-bezier(.15,.83,.28,1.35),filter .2s;
+  }
+  button:not(:disabled):active,.course-back:active,.course:active .go {scale:.96;filter:brightness(.97);transition-duration:.09s}
+  dialog[open] {animation:lg-sheet-in .28s cubic-bezier(.2,.82,.22,1.08)}
+  @keyframes lg-sheet-in {from {opacity:0;translate:0 10px;scale:.98}to {opacity:1;translate:0 0;scale:1}}
+}
+@media (prefers-reduced-motion:reduce) {
+  body :is(.course,.tile,button),header nav.liquid-tabs::before {transition:none}
+  body :is(.course,.tile):hover {transform:none}
+}
+/* Retain a solid reading surface when transparency is disabled or unsupported. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  body :is(.panel,.course,.tile:not(.sel),header,dialog,.return-strip) {background-color:#fafcff}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+  html body {background:#eef3ff;--frost:none;--text:#202b48;--sub:#28314b}
+  body::before,.liquid-sky {display:none}
+  body :is(.panel,.course,header,dialog,.return-strip,.tile:not(.sel),.lessonTabs) {
+    background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#9099b3;
+  }
+  body :is(.hero,.stage,.night,.quizhero) {--glow:#3a3585;--far:#372977}
+  body .mini {background:#302668}
+}
+
+/* A narrow moving reflection sits above each physical edge, not its text. */
+@supports (mask-composite:exclude) or (-webkit-mask-composite:xor) {
+  .course,.panel:not(.deck),.tile {position:relative}
+  :is(.panel,.course,.tile)::before {
+    content:""; position:absolute; inset:0; pointer-events:none; padding:1.6px;
+    z-index:1; border-radius:inherit;
+    background:
+      radial-gradient(210px at var(--glint-x,-350px) var(--glint-y,-350px),#fff 4%,#e0fffcbe 35%,transparent),
+      linear-gradient(132deg,#fff 2%,#fff5 20%,transparent 34%,#ffffffa6 57%,transparent 71%,#e8ffff 95%);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    mask-composite:exclude;
+  }
+}

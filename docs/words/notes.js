@@ -52,7 +52,8 @@ const notebook = (() => {
   function shortcuts(){
     return '<div class="side-links">'+
       '<button type="button" data-note="compare">'+I('list')+'辨析</button>'+
-      '<button type="button" data-note="write">'+book+'笔记</button></div>';
+      '<button type="button" data-note="write">'+book+'笔记</button>'+
+      '<button type="button" data-note="usage">'+I('book')+'用法</button></div>';
   }
   function refresh(focus=false){
     document.querySelector('.notes-panel').outerHTML=render(state.at);
@@ -113,8 +114,8 @@ const notebook = (() => {
     const b=event.target.closest('button[data-note]');
     if(!b)return;
     const action=b.dataset.note, i=state.at, d=draft(i);
-    if(action==='write' || action==='compare'){
-      const dest=document.querySelector(action==='write'?'.notes-panel':'.contrast-card');
+    if(action==='write' || action==='compare' || action==='usage'){
+      const dest=document.querySelector(action==='write'?'.notes-panel':action==='compare'?'.contrast-card':'.usage-guide');
       if(action==='compare' && dest)dest.dataset.fromY=window.scrollY;
       dest?.scrollIntoView({block:'start'});
       if(action==='write')editor().focus({preventScroll:true});

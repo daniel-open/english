@@ -12,7 +12,7 @@ const hash = data => createHash('sha256').update(data).digest('hex');
 const digest = name => hash(readFileSync('docs/' + name));
 for (const path of ['docs/index.html','docs/words/index.html','docs/kk/index.html']) {
   const page = readFileSync(path,'utf8');
-  const next = page.replace(/(study\.js|sync\.css)(?:\?v=[a-f0-9]+)?"/g,
+  const next = page.replace(/(study\.js|sync\.css|glass\.css|glass\.js)(?:\?v=[a-f0-9]+)?"/g,
     (_, file) => file + '?v=' + digest(file).slice(0,12) + '"');
   if (next !== page) writeFileSync(path,next);
 }
@@ -20,9 +20,9 @@ for (const path of ['docs/index.html','docs/words/index.html','docs/kk/index.htm
 for (const kind of ['kk','words']) {
   const file = 'docs/' + kind + '/offline/manifest.json';
   const manifest = JSON.parse(readFileSync(file, 'utf8'));
-  const shell = ['index.html','study.js','sync.css','icon.svg','sounds.svg','words.svg',kind + '/index.html'];
+  const shell = ['index.html','study.js','sync.css','glass.css','glass.js','icon.svg','sounds.svg','words.svg',kind + '/index.html'];
   if (kind === 'words') {
-    shell.push(...['compare.css','compare.js','contrasts.js','nuances.js','notes.js','sense-examples.js'].map(x => 'words/' + x));
+    shell.push(...['compare.css','compare.js','contrasts.js','nuances.js','usage-lessons.js','notes.js','sense-examples.js'].map(x => 'words/' + x));
   }
   manifest.shell = Object.fromEntries(shell.map(path => [path, digest(path)]));
   manifest.version = hash(JSON.stringify([manifest.sha256, manifest.shell])).slice(0,16);

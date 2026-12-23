@@ -35,6 +35,7 @@ function openComparison(i, part) {
   comparisonTrail.push({
     at:state.at, name:origin.w, chosenUsage, example, review, looking, view, historyOne,
     y:Number(document.querySelector('.contrast-card')?.dataset.fromY ?? window.scrollY), dest:i,
+    usage:document.querySelector('.usage-picker [aria-pressed=true]')?.dataset.pair,
     open:[...document.querySelectorAll('.wordcard details')].map(el => el.open)
   });
   historyOne = null;
@@ -64,6 +65,7 @@ function returnToComparison(first=false) {
   ({chosenUsage, example, review, looking, view, historyOne} = origin);
   hidden = coverName(state);
   study();
+  if (origin.usage) selectUsagePair(origin.usage);
   document.querySelectorAll('.wordcard details').forEach((el,i) => { el.open = !!origin.open[i]; });
   document.querySelector('.contrast-link[data-v="' + origin.dest + '"]')?.focus({preventScroll:true});
   window.scrollTo({top:origin.y, behavior:'instant'});
@@ -131,31 +133,129 @@ function usageText(text) {
   ).join('');
 }
 
-function usageRow(phrase, cue) {
-  return '<dt lang="en-US">' + maskText('en',esc(phrase)) + '</dt><dd>' +
-    maskText('zh',usageText(cue)) + '</dd>';
+// Each contrast is tied to a sense and a pair of expressions. A link in the
+// opposite direction should switch the examples, not drop the context.
+const usageLessons = new Map();
+for (const [a,b,title,first,second,tip] of guidedPairs) {
+  usageLessons.set(a+'|'+b, {title, first, second, tip});
+  usageLessons.set(b+'|'+a, {title, first:second, second:first, tip});
 }
 
+function usageReading([scene, en, zh, clip], original) {
+  return '<div class="usage-reading">'+
+    '<div class="usage-context">'+(original?'<span class="usage-source">词库例句</span>':'')+maskText('zh',usageText(scene))+'</div>'+
+    '<div class="usage-en" lang="en-US">'+maskText('en',esc(en))+'</div>'+
+    '<div class="usage-zh">'+maskText('zh',esc(zh))+'</div>'+
+    '<div class="usage-tools"><button type="button" '+attr('copy-usage')+' aria-label="复制用法例句" '+maskAttrs('en')+'>'+I('copy')+'</button>'+
+    '<button type="button" '+attr('line',clip)+' data-aud="line'+clip+'" aria-label="听用法例句">'+I('sound')+'</button></div></div>';
+}
+
+// For the rest of the dictionary, select a real lesson recording within
+// the matching part of speech. Never create a sentence by swapping words.
+function usageExample(word, part, gloss, phrase, cue, avoid) {
+  const match = comparisonTarget(word, part, gloss);
+  const row = meanings[word]?.[match.part];
+  const def = row?.[1] || W[match.i].z;
+  const labels = def.split(/、(?![^（]*）)/);
+  const senses = senseExamples[word]?.[(row?.[0] || W[match.i].p)+' '+def] || [];
+  const candidates = new Set([...senses,...(row?.[2] || W[match.i].e)]);
+  const tokens = phrase.toLowerCase().match(/[a-z]+/g) || [];
+  let best = -Infinity, selected;
+  for (const id of candidates) {
+    const [en,zh,clip] = E[id], text = en.toLowerCase();
+    const label = labels[senses.indexOf(id)];
+    let score = text.includes(phrase.toLowerCase()) ? 15 : 0;
+    for (const token of tokens) if (token.length>2 && text.includes(token)) score++;
+    if (label && cue.includes(label)) score+=6;
+    for (let i=1;i<cue.length;i++) if (zh.includes(cue.slice(i-1,i+1))) score+=2;
+    if (clip===avoid) score-=50;
+    if (score>best) {
+      best=score;
+      selected=[scenes[id][0],en,zh,clip];
+    }
+  }
+  return selected;
+}
+
+function usageRow(phrase, cue, reading, hint, original=false) {
+  const extra = hint && !hint.includes(cue) && !cue.includes(hint)
+    ? (/[。！？]$/.test(cue) ? '' : '。')+hint : '';
+  return '<dt lang="en-US">'+maskText('en',esc(phrase))+'</dt><dd>'+
+    '<span class="usage-cue" '+maskAttrs('zh')+'>'+usageText(cue)+'</span>'+
+    (extra ? maskText('zh',usageText(extra)) : '')+
+    (reading ? usageReading(reading,original) : '')+'</dd>';
+}
+
+// Some distinctions recur throughout the course. Only apply them to pairs
+// explicitly tagged on both sides, rather than guessing from spelling.
+function usagePattern([a,cue,b,diff]) {
+  const match = (ca,cb) => ca.test(cue) && cb.test(diff) ? [a,b]
+    : ca.test(diff) && cb.test(cue) ? [b,a] : null;
+  let p = match(/^某个星期几$/, /^每星期这一天$/);
+  if (p) return '约一次见面用 '+p[0]+'。如果课表上每周这一天都有课，用 '+p[1]+'。结尾多了一个 s，就从一次约定变成了固定安排。';
+  p = match(/^数量$/, /^顺序$/);
+  if (p) return '回答“旅行一共几天”可以说 '+p[0]+'。回答“旅行的第几天去了海边”时用 '+p[1]+'。前一种说法数天数，后一种找出其中一天。';
+  p = match(/^末尾有鼻音$/, /^末尾是元音$/);
+  if (p) return '听报价时留意数字的结尾。听到 teen 末尾的 /n/ 是十几，听到 ty 末尾的 /i/ 是几十。拿不准时可以请对方把两位数字分开念。';
+  p = match(/^写全月份$/, /^日期简写$/);
+  if (p) return '邀请函里可以写 '+p[0]+'，日历格子小，常写成 '+p[1]+'。两者指同一天，念出来都读完整的月份名。';
+  p = match(/^美式(常用|口语|日常)$/, /^英式(常用|口语|日常)$/);
+  if (p && p[0].includes('gray')) return 'gray 和 grey 的读音相同。给美国读者写文章时，通常拼作 gray。英国读者更常见到 grey。';
+  if (p) return '跟美国朋友聊天时，可以优先记 '+p[0]+'。在英国的日常对话里也会听到 '+p[1]+'。这里的差别主要在地区习惯。';
+  p = match(/^(日常|日常口语|口语|口语常用|日常简洁)$/, /^(书面|正式|较正式|稍正式|较书面|偏正式|略正式|书面语)$/);
+  if (p) return '给朋友发消息，用 '+p[0]+' 比较自然。换成 '+p[1]+'，语气更像正式说明或工作邮件。';
+  return '';
+}
+
+function usagePair(word, card, item, choice, pair, index) {
+  const [a,cue,b,diff] = pair;
+  const lesson = usageLessons.get(a+'|'+b);
+  const first = lesson?.first || usageExample(word,card.p,card.z,a,cue);
+  const second = lesson?.second || usageExample(choice.word,choice.part || card.p,choice.sense,b,diff,first[3]);
+  const question = lesson?.title || word+' / '+choice.word;
+  const takeaway = lesson?.tip || usagePattern(pair);
+  return '<article data-pair="'+index+'"'+(index?' hidden':'')+'><h4>'+maskText(lesson?'zh':'en',usageText(question))+'</h4>'+
+    '<dl class="usage-pair">'+usageRow(a,cue,first,!lesson && item.usage,!lesson)+
+    usageRow(b,diff,second,!lesson && choice.usage,!lesson)+'</dl>'+
+    (takeaway ? '<div class="usage-takeaway" '+maskAttrs('en zh')+'>'+usageText(takeaway)+'</div>' : '')+'</article>';
+}
+
+function selectUsagePair(index) {
+  const panel = document.querySelector('.usage-guide');
+  if (!panel) return;
+  for (const button of panel.querySelectorAll('.usage-picker button'))
+    button.setAttribute('aria-pressed',String(button.dataset.pair === index));
+  for (const example of panel.querySelectorAll('article[data-pair]'))
+    example.hidden = example.dataset.pair !== index;
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('.usage-picker button');
+  if (button) selectUsagePair(button.dataset.pair);
+});
+
 function usageGuide(current) {
-  const card = comparisonSense(current);
-  const word = card.base || card.w;
-  const entry = typeof usageNotes !== 'undefined' && usageNotes[word]?.[card.p+' '+card.z];
-  if (!entry) return '';
+  const card = comparisonSense(current), word = card.base || card.w, key = card.p+' '+card.z;
+  const entry = usageNotes[word]?.[key], item = wordContrasts[word]?.[key];
+  if (!entry || !item) return '';
   const college = card.p === 'n.' && ['period','year','day'].includes(word);
-  let title = '语感与用法', lead = '', tip = entry.tip;
+  let lead = '', tip = entry.tip;
   if (college) {
-    title = '“在我大学期间”怎么说？';
-    lead = '<dl>' +
+    lead = '<article><h4>'+maskText('zh','“在我大学期间”怎么说？')+'</h4><dl>'+
       usageRow('when I was in college', '日常聊天，讲上大学时做过的事。') +
       usageRow('during my college years', '把大学那几年看作人生的一个阶段。') +
       usageRow('back in my college days', '回忆学生时代，有点“想当年”的味道。') +
-      usageRow('during that period', '指前面提过的那段时间，语气比较客观。') + '</dl>';
+      usageRow('during that period', '指前面提过的那段时间，语气比较客观。') + '</dl></article>';
     tip = '回忆大学生活时，一般不说 my college period。要说人生中的一段低谷，可以用 a difficult period in my life。';
   }
-  const pairs = Object.values(entry.pairs).map(([phrase, cue, other, difference]) =>
-    '<dl class="usage-pair">'+usageRow(phrase,cue)+usageRow(other,difference)+'</dl>'
-  ).join('');
-  return '<section class="usage-guide'+(college ? ' time-usage' : '')+'" '+maskAttrs('def')+'>' +
-    '<h3>'+title+'</h3>'+lead+pairs+
-    (tip ? '<p '+maskAttrs('en zh')+'>'+usageText(tip)+'</p>' : '')+'</section>';
+  const picker = item.choices.length === 1 ? '' :
+    '<div class="usage-picker" role="group" aria-label="选择对照词" '+maskAttrs('en')+'>'+
+    item.choices.map((choice,i)=>'<button type="button" lang="en-US" data-pair="'+i+'" aria-pressed="'+
+      (i===0)+'">'+esc(choice.word)+'</button>').join('')+'</div>';
+  const pairs = item.choices.map((choice,i)=>usagePair(word,card,item,choice,entry.pairs[choice.word],i)).join('');
+  const speed = '<select id="usage-speed" aria-label="用法例句语速">'+
+    sentenceRates.map(rate=>'<option value="'+rate+'"'+(rate===state.sentenceSpeed?' selected':'')+'>'+rate+'×</option>').join('')+'</select>';
+  const context = tip ? '<p class="usage-tip" '+maskAttrs('en zh')+'>'+usageText(tip)+'</p>' : '';
+  return '<section class="panel usage-guide'+(college?' time-usage':'')+'" '+maskAttrs('def')+' aria-label="语感与用法">'+
+    '<h3>'+I('book')+'语感与用法'+speed+'</h3>'+lead+(college?context:'')+picker+pairs+(college?'':context)+'</section>';
 }

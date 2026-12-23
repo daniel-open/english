@@ -90,7 +90,7 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (!path || path.endsWith('/')) path += 'index.html';
-  if (/^(?:(?:kk\/|words\/)?index\.html|study\.js|sync\.css|(?:icon|sounds|words)\.svg|words\/[\w-]+\.(?:css|js))$/.test(path)) {
+  if (/^(?:(?:kk\/|words\/)?index\.html|study\.js|sync\.css|glass\.(?:css|js)|(?:icon|sounds|words)\.svg|words\/[\w-]+\.(?:css|js))$/.test(path)) {
     event.respondWith(shell(request,path).catch(() => fetch(request)));
   }
 });
