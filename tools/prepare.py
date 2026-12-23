@@ -33,6 +33,82 @@ def once(text, old, new):
     return text.replace(old, new, 1)
 
 
+def connect(text, kind):
+    """Attach the same login and storage adapter to both generated lessons."""
+    def replace(old, new):
+        nonlocal text
+        text = once(text, old, new)
+
+    replace('<body>', f'<body data-course="{kind}">')
+    replace('</head>', '<meta name="referrer" content="no-referrer">\n<link rel="stylesheet" href="../sync.css"></head>')
+    replace('<script>', '<script src="../study.js"></script>\n<script>')
+    replace("document.addEventListener('keydown',e=>{", """document.addEventListener('keydown',e=>{
+ if(e.target.closest?.('[data-sync],.sync-dialog')||document.querySelector('.sync-dialog[open]'))return;""")
+    if kind == "kk":
+        replace('<button class="headBtn" data-do="guide">',
+                '<div class="account-tools"><button class="headBtn" data-do="guide">')
+        replace('学习指南</button>', '学习指南</button><div data-sync></div></div>')
+        replace("const STORE='kk.private.lai.1';\n", "")
+        replace("JSON.parse(localStorage.getItem(STORE)||'{}')", "Study.read('kk')")
+        replace("localStorage.setItem(STORE,JSON.stringify({speed,last:current.id,known:[...known],saved:[...saved],missed:[...missed]}))",
+                "Study.save('kk',{speed,last:current.id,known:[...known],saved:[...saved],missed:[...missed]})")
+        replace("收藏和学习进度保存在当前浏览器里。", "未登录时保存在本机，登录后可跨设备同步。")
+        replace("收藏、掌握情况和错题依赖当前浏览器的本地存储，换浏览器或设备后不会自动同步。",
+                "点击右上角的 GitHub 图标登录，即可在手机和电脑之间同步收藏、已掌握音标和错题。")
+        replace("\nshow('home');\n", """
+show('home');
+Study.listen('kk',p=>{
+ if(!p)return;
+ speed=p.speed;
+ current=by(p.last)||current;
+ for(const [set,items] of [[known,p.known],[saved,p.saved],[missed,p.missed]]){
+  set.clear();
+  for(const id of items||[])set.add(id)
+ }
+ if(view==='home'){
+  const opened=$('#deck').classList.contains('open'),offset=$('#deck').scrollTop;
+  drawHome();
+  if(opened){$('#deck').classList.add('open');$('#deck').scrollTop=offset}
+ }else if(view==='library')drawLibrary()
+});
+""")
+    else:
+        replace('<i data-i="tune"></i></button></div></div></header>',
+                '<i data-i="tune"></i></button><div data-sync></div></div></div></header>')
+        replace(",storeKey='american3000.v1',hom=", ",hom=")
+        replace("JSON.parse(localStorage.getItem(storeKey))", "Study.read('words')")
+        replace("localStorage.setItem(storeKey,snapshot());", "Study.save('words',JSON.parse(snapshot()));")
+        replace("进度保存在当前浏览器里。更换设备、浏览器或移动文件前，先导出进度。",
+                "点击右上角的 GitHub 图标登录，在手机和电脑上同步学习进度。未登录时只保存在本机。导入旧备份时会合并记录和收藏。")
+        replace("音频在播放时加载，学习进度保存在当前浏览器里。", "音频在播放时加载。")
+        replace("pop('恢复进度'", "pop('合并词汇进度'")
+        replace("恢复后会替换当前浏览器里的学习进度。", "将合并已学词和收藏，同一个词保留学习日期较新的记录。学习位置与设置取自备份。")
+        replace("btn('apply','确认恢复')", "btn('apply','确认合并')")
+        replace("if(imported){state=loadProgress(imported);bookmark=state.at;imported=null;save();change('study');toast('进度已恢复')}", """if(imported){
+  const next=loadProgress(imported);
+  next.star=[...new Set([...state.star,...next.star])];
+  for(const [id,mark] of Object.entries(state.h)){
+   if(!next.h[id]||next.h[id].d<=mark.d)next.h[id]=mark
+  }
+  state=next;bookmark=state.at;imported=null;save();change('study');
+  if(writable)toast('词汇进度已合并')
+ }""")
+        replace("\ndraw();\n", """
+draw();
+Study.listen('words',s=>{
+ if(!valid(s))return;
+ const moved=bookmark!==s.at,here=state.at;
+ state=loadProgress(s);bookmark=state.at;
+ if(looking||review)state.at=here;
+ else if(moved){chosenUsage=null;example=0;historyOne=null}
+ hidden=coverName(state);
+ if(view==='study'||review){study();paintAudio()}
+ else if(view!=='test'){nav();library()}
+});
+""")
+    return text
+
+
 def pack(text, kind):
     kk = kind == "kk"
     directory = DOCS / kind
@@ -95,12 +171,13 @@ def pack(text, kind):
         copy = once(copy, "全部练习可离线使用。点开来源链接才会联网。", "音频在播放时加载，学习进度保存在当前浏览器里。")
         copy = once(copy, "音频没播出来，请用 Safari 或 Chrome 打开。", "音频加载失败，请检查网络后重试。")
         copy = once(copy, "e.target.closest('button')", "e.target.closest('button,a')")
-        copy = once(copy, "\ndraw();\n", "\ndraw();\nif(location.hash==='#progress')settings();\n")
+        copy = once(copy, "\ndraw();\n", "\ndraw();\nfunction showProgress(){if(location.hash==='#progress'){history.replaceState(null,'',location.pathname+location.search);settings()}}\nwindow.addEventListener('hashchange',showProgress);showProgress();\n")
         brand, section = "logo", '<nav id="tabs"'
     copy = once(copy, '<button class="'+brand+'"', HOME + '<button class="'+brand+'"')
     copy = once(copy, section, "</div>\n" + section)
     copy = once(copy, "</style>", STYLE + "</style>")
     copy = once(copy, "</head>", '<link rel="icon" href="../icon.svg" type="image/svg+xml"></head>')
+    copy = connect(copy, kind)
     copy = once(copy, "@@audio@@", json.dumps(clips, ensure_ascii=False, separators=(",",":")))
     if "atob(" in copy or "/Users/" in copy or "file://" in copy:
         raise ValueError("Unexpected local resource")
