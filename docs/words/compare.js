@@ -1,20 +1,69 @@
-// The vocabulary, masks and player belong to the lesson. A comparison never
-// opens the other card, grades it or changes the bookmarked study position.
+// A lookup uses the existing lesson in browse mode. The progress snapshot
+// still points at the study bookmark, including when following a second link.
+const comparisonTrail = [];
 let comparisonIndex;
-function comparisonAudio(word, part) {
-  comparisonIndex ??= new Map(W.map(item => [item.w, item]));
-  const match = comparisonIndex.get(word);
-  if (!match) return null;
-  const senses = meanings[word];
-  if (!senses) return match;
-  const sense = senses.find(row => row[0] === part);
+function comparisonTarget(word, part, sense) {
+  comparisonIndex ??= new Map(W.map((entry,i) => [entry.w, i]));
+  const i = comparisonIndex.get(word);
+  if (i === undefined) return null;
+  const rows = meanings[word];
+  const choice = rows?.findIndex(row => row[0] === part && (!sense || row[1] === sense)) ?? -1;
+  return {i, part:choice, slot:-1};
+}
+function comparisonAudio(word, part, gloss) {
+  const target = comparisonTarget(word, part, gloss);
+  if (!target) return null;
+  const match = W[target.i], rows = meanings[word];
+  if (!rows) return match;
+  const sense = rows[target.part];
   if (sense) return {w: word, k: sense[3], a: sense[4]};
-  // A contrast can cross parts of speech. Avoid guessing between pronunciations.
-  if (senses.every(row => row[3] === match.k)) return match;
-  return null;
+  return match;
 }
 
-function contrastEntry(word, usage, phrase, sound, label) {
+function comparisonName(word, part, name, sense) {
+  if (!part) return name;
+  const target = comparisonTarget(word, part, sense);
+  if (!target) return name;
+  return '<button type="button" class="contrast-link" ' + attr('compare-open',target.i) +
+    ' data-choice="' + target.part + '" aria-label="查看 ' + esc(word) + ' 完整词卡">' + name + I('next') + '</button>';
+}
+
+function openComparison(i, part) {
+  if (!W[i] || state.at === i) return;
+  const origin = activeCard();
+  const target = part >= 0 ? {i, part, slot:-1} : null;
+  comparisonTrail.push({
+    at:state.at, name:origin.w, chosenUsage, example, review, looking, view,
+    y:window.scrollY, dest:i,
+    open:[...document.querySelectorAll('.wordcard details')].map(el => el.open)
+  });
+  looking = true;
+  openWord(i, false, false, target);
+  const card = document.querySelector('.wordcard');
+  card.scrollIntoView({block:'start', behavior:'instant'});
+  document.querySelector('.comparison-back').focus({preventScroll:true});
+}
+
+function comparisonBackButton() {
+  const origin = comparisonTrail.at(-1);
+  return origin ? '<button type="button" class="comparison-back" data-x="compare-back">' +
+    I('prev') + '返回 ' + esc(origin.name) + '</button>' : '';
+}
+
+function returnToComparison() {
+  const origin = comparisonTrail.pop();
+  if (!origin) return;
+  stop();
+  state.at = origin.at;
+  ({chosenUsage, example, review, looking, view} = origin);
+  hidden = coverName(state);
+  study();
+  document.querySelectorAll('.wordcard details').forEach((el,i) => { el.open = !!origin.open[i]; });
+  document.querySelector('.contrast-link[data-v="' + origin.dest + '"]')?.focus({preventScroll:true});
+  window.scrollTo({top:origin.y, behavior:'instant'});
+}
+
+function contrastEntry(word, usage, phrase, sound, label, part, sense) {
   const name = '<strong lang="en-US">' + esc(word) + '</strong>';
   const badge = label ? '<span class="contrast-tag">' + label + '</span>' : '';
   const playerButton = sound
@@ -26,7 +75,7 @@ function contrastEntry(word, usage, phrase, sound, label) {
     ? '<p class="contrast-phrase" lang="en-US">' + maskText('en', esc(phrase)) + '</p>'
     : '';
   return '<div class="contrast-entry"><div class="contrast-line"><div>' +
-    name + phonetic + badge + '</div>' + playerButton + '</div><p>' + esc(usage) + '</p>' + pattern + '</div>';
+    comparisonName(word, part, name, sense) + phonetic + badge + '</div>' + playerButton + '</div><p>' + esc(usage) + '</p>' + pattern + '</div>';
 }
 
 function renderComparison(card) {
@@ -52,7 +101,8 @@ function renderComparison(card) {
   const icon = '<svg aria-hidden="true" class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>';
   const rows = item.choices.map(choice =>
     contrastEntry(choice.word, choice.usage, choice.phrase,
-      comparisonAudio(choice.word, card.p), hasSynonym && choice.related ? '易混' : '')
+      comparisonAudio(choice.word, choice.part || card.p, choice.sense),
+      hasSynonym && choice.related ? '易混' : '', choice.part || card.p, choice.sense)
   ).join('');
   return '<aside class="panel contrast-card" aria-label="词语辨析">' +
     '<div ' + maskAttrs('def') + '><h2>' + icon + title + '<span class="pos">' + esc(card.p) + '</span></h2>' +

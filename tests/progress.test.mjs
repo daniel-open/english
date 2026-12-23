@@ -1,3 +1,4 @@
+import {catalog} from '../src/catalog.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adopt,combine,edit,equivalent,exchange,flatten,guestSlot,legacy,readCache,storageKey,unpack} from '../src/progress.mjs';
@@ -136,14 +137,22 @@ test('an account change while downloading prevents any writes',async()=>{
     check:()=>{if(!active)throw Error('Switched')},putRow:()=>assert.fail()}),/Switched/);
 });
 
-test('all 3000 reviews and favorites fit below the database limit, audio is excluded',()=>{
-  const star=Array.from({length:3000},(_,i)=>i);
+test('all vocabulary reviews and favorites fit below the database limit, audio is excluded',()=>{
+  const star=Array.from({length:catalog.words},(_,i)=>i);
   const h=Object.fromEntries(star.map(i=>[i,mark()]));
   const cells=adopt('words',{},{...words,star,h,recording:'private',token:'secret'});
-  assert.equal(Object.keys(unpack('words',cells).h).length,3000);
+  assert.equal(Object.keys(unpack('words',cells).h).length,catalog.words);
   const data=JSON.stringify(cells);
   const spacedSize=Buffer.byteLength(data)+(data.match(/[:,]/g)||[]).length;
   assert.ok(spacedSize<800000);
   assert.ok(!/private|secret/.test(data));
   assert.equal(readCache(memory(),'new','kk').dirty,false);
+});
+
+test('lookup expansion keeps the old records and accepts the current final card',()=>{
+  const last=catalog.words-1;
+  const more={...words,star:[...words.star,last],at:last,h:{...words.h,[last]:mark('n')}};
+  const cells=adopt('words',{},more);
+  assert.deepEqual(unpack('words',cells),more);
+  assert.deepEqual(unpack('words',{...cells,['h.'+catalog.words]:[3,mark()],['star.'+catalog.words]:[4,true]}),more);
 });

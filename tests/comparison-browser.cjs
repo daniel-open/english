@@ -5,8 +5,9 @@ const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 
 async function check(p) {
+  const {catalog} = await import('../src/catalog.mjs');
   const coverage = await p.evaluate(() => {
-    const counts = {words: W.length, senses: 0, pairs: 0, synonyms: 0, clips: 0};
+    const counts = {words: W.length, groups:T.length, examples:E.length, multiple:0, senses: 0, pairs: 0, synonyms: 0, clips: 0};
     const fail = why => {throw new Error(W[state.at].w + ': ' + why)};
     if (Object.keys(wordContrasts).length !== W.length) fail('dictionary size');
     for (const [i, word] of W.entries()) {
@@ -21,6 +22,22 @@ async function check(p) {
         const names = new Set([word.w]);
         const html = renderComparison(card);
         if (!html.includes('lang="en-US">' + esc(word.w) + '</strong>')) fail('source');
+        if ((html.match(/data-x="compare-open"/g) || []).length !== data.choices.length || /<a[\s>]/.test(html)) fail('internal links');
+        const labels = card.z.split(/、(?![^（]*）)/);
+        const set = illustratedMeanings(card);
+        if (labels.length > 1) {
+          if (!set || labels.length !== set.ids.length || new Set(set.ids.map(id=>E[id][0])).size!==labels.length) fail('missing examples '+card.z);
+          if (set.ids.some(id=>!card.e.includes(id))) fail('example attached to wrong sense');
+          counts.multiple++;
+        }
+        if (!card.e.length || !B[card.a] || !card.k) fail('incomplete card');
+        for (const id of card.e) {
+          const [en,zh,clip] = E[id];
+          if (!en || !zh || !B[clip] || !scenes[id][0] || !soundMap[id]) fail('incomplete example');
+        }
+        if (card.list?.some(([term,kk,clip,id])=>!term||!kk||!B[clip]||!E[id])) fail('incomplete form');
+        const examples = sentence(card,0);
+        if (examples.includes('>undefined<') || (examples.match(/class="sample"/g)||[]).length < labels.length) fail('example display');
         counts.senses++;
         if (data.choices.some(item => !item.related)) counts.synonyms++;
         for (const row of data.choices) {
@@ -29,7 +46,10 @@ async function check(p) {
           if (row.phrase && !row.phrase.toLowerCase().split(/[^a-z-]+/).includes(row.word.toLowerCase().split(' ')[0]))
             fail('mismatched phrase for ' + row.word);
           if (!html.includes(esc(row.usage))) fail('missing distinction');
-          const sound = comparisonAudio(row.word, card.p);
+          const target = comparisonTarget(row.word, row.part || card.p, row.sense);
+          if (!target || W[target.i].w!==row.word || !html.includes('data-x="compare-open" data-v="'+target.i+'"')) fail('unreachable '+row.word);
+          if (row.sense && target.part < 0) fail('wrong meaning for '+row.word);
+          const sound = comparisonAudio(row.word, row.part || card.p, row.sense);
           if (sound && (!B[sound.a] || !sound.k)) fail('audio ' + row.word);
           if (sound) counts.clips++;
           counts.pairs++;
@@ -39,8 +59,11 @@ async function check(p) {
     chosenUsage = null;
     return counts;
   });
-  assert.equal(coverage.words, 3000);
-  assert.equal(coverage.senses, 3903);
+  assert.equal(coverage.words, catalog.words);
+  assert.equal(coverage.groups, catalog.groups);
+  assert.equal(coverage.examples, catalog.examples);
+  assert.equal(coverage.clips, coverage.pairs);
+  assert.ok(coverage.multiple >= 1488);
   console.log(coverage);
 
   const show = word => p.evaluate(name => {
@@ -50,6 +73,85 @@ async function check(p) {
   }, word);
   const panel = p.locator('.contrast-card');
   const words = () => panel.locator('strong').allTextContents();
+  await show('reach');
+  const open = name => panel.getByRole('button', {name:'查看 '+name+' 完整词卡',exact:true}).click();
+  const goBack = () => p.locator('.comparison-back').click();
+  const title = () => p.locator('.banner h2').textContent();
+  const prompts = () => p.locator('.eg > .sample .quote strong').allTextContents();
+  assert.deepEqual(await p.locator('.sense-title').allTextContents(),['到达','够到']);
+  const lines = ['Drive along this road until you reach the river.',"I can't reach the top shelf."];
+  assert.deepEqual(await prompts(), lines);
+  await p.evaluate(() => {
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}});
+  });
+  await p.locator('.copy-line').nth(1).click();
+  assert.equal(await p.evaluate(()=>window.copied),lines[1]);
+  await p.selectOption('#sentenceSpeed','0.6');
+  await p.locator('.read-line').nth(1).click();
+  await p.waitForFunction(()=>player.currentTime>0 && player.playbackRate===.6 && !player.paused);
+  assert.ok(await p.locator('.read-line').nth(1).evaluate(b=>b.classList.contains('playing')));
+  const start = await p.evaluate(()=>snapshot());
+  await panel.getByRole('button',{name:'听 arrive',exact:true}).click();
+  await p.waitForFunction(()=>player.currentTime>0 && player.playbackRate===state.speed && !player.paused);
+  assert.equal(await title(),'reach');
+  await p.locator('.sample .coach').first().evaluate(el=>{el.open=true});
+  await open('arrive');
+  assert.equal(await title(),'arrive');
+  assert.equal(await p.locator('.verb-forms button').count(),5);
+  assert.match((await prompts())[0],/arrive at the airport/);
+  await p.click('[data-x="egnext"]');
+  const second=await prompts();
+  await open('reach');
+  await goBack();
+  assert.deepEqual(await prompts(),second);
+  await p.keyboard.press('Escape');
+  assert.equal(await title(),'reach');
+  assert.ok(await p.locator('.sample .coach').first().evaluate(el=>el.open));
+  assert.deepEqual(await prompts(),lines);
+  assert.equal(await p.evaluate(()=>snapshot()),start);
+  await p.click('.usage[data-v="1"]');
+  assert.equal(await p.locator('.eg > .sample').count(),1);
+  assert.match((await prompts())[0],/out of reach/i);
+  await show('want');
+  await open('would like');
+  assert.equal(await title(),'would like');
+  assert.equal(await p.locator('.quote mark').count(),2);
+  assert.ok(await p.locator('.eg .scene').isVisible());
+  await goBack();
+  await show('speed');
+  await p.click('.usage[data-v="1"]');
+  await open('accelerate');
+  assert.equal(await title(),'accelerate');
+  await p.click('[data-x="form"][data-v="2"]');
+  assert.equal(await title(),'accelerated');
+  await goBack();
+  assert.equal(await title(),'speed');
+  assert.deepEqual(await words(), ['speed','accelerate']);
+  await show('checkout');
+  await open('register');
+  assert.equal(await p.locator('.usage[aria-pressed=true]').textContent(),'n.收银机');
+  assert.deepEqual(await prompts(),['Please pay at the register.']);
+  await goBack();
+  await show('establish');
+  await open('found');
+  assert.equal(await p.locator('.usage[aria-pressed=true]').textContent(),'v.创立、建立');
+  await goBack();
+  await show('young');
+  await open('youthful');
+  const remainder = catalog.words%10||10;
+  assert.equal(await p.locator('.list .wr').count(),remainder);
+  assert.ok(await p.locator('.list [data-x="ng"]').isDisabled());
+  await p.click('.list [data-x="groups"]');
+  assert.equal(await p.locator('#grange option').count(),Math.ceil(catalog.groups/20));
+  assert.equal(await p.locator('.gp').count(),catalog.groups%20||20);
+  assert.equal(await p.locator('.gp .bar span').last().textContent(),'0/'+remainder);
+  await p.locator('.gp').last().click();
+  assert.equal(await p.locator('.comparison-back').count(),0);
+  assert.equal(await p.evaluate(()=>bookmark),(catalog.groups-1)*10);
+  await p.locator('.wlist .wbtn').last().click();
+  await p.locator('[data-x="rate"][data-v="k"]').click();
+  assert.equal(await p.evaluate(()=>state.h[W.length-1]?.s),'k');
+  await p.evaluate(()=>{stop();closeModal();state.cover='';state.hidden=false});
   await show('share');
   await p.click('.usage[data-v="1"]');
   assert.deepEqual(await words(), ['share', 'portion', 'part']);
@@ -90,7 +192,7 @@ async function check(p) {
       assert.ok(rail[0] > main[0] + main[2]);
     } else assert.ok(rail[1] > main[1] + main[3]);
     for (const field of ['def', 'en', 'zh']) {
-      await p.locator('.eye-btn[data-v="' + field + '"]').click();
+      await p.locator('.eye-btn[data-v="' + field + '"]').first().click();
       assert.equal(await panel.locator('strong').first().isVisible(), field !== 'def');
       assert.equal(await panel.locator('.contrast-phrase span').first().isVisible(), field === 'zh');
       assert.deepEqual(await layout(), before, 'movement ' + width + ' ' + field);
@@ -107,6 +209,21 @@ async function check(p) {
   assert.equal(await p.evaluate(() => snapshot()), progress);
   await p.locator('.read-line').click();
   await p.waitForFunction(() => player.currentTime > 0 && !player.paused && player.playbackRate === .65);
+  await show('reach');
+  for (const width of [1440,390,320]) {
+    await p.setViewportSize({width,height:900});
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const before = await layout();
+    for (const field of ['def','zh','en','en']) {
+      await p.locator('.eye-btn[data-v="'+field+'"]').last().click();
+      assert.deepEqual(await layout(),before, 'multisense layout '+field+' '+width);
+    }
+    await open('arrive');
+    assert.equal(await title(),'arrive');
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await goBack();
+    assert.deepEqual(await prompts(),lines);
+  }
   await show('Monday');
   assert.match(await panel.locator('h2').textContent(), /易混词/);
   console.log('Senses, forms, masks, responsive layout, clip playback and progress OK');

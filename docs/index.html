@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8f7f2">
-<meta name="description" content="练习 48 个 KK 音标和 3000 个美式英语常用词。对比发音，放慢例句，跟着语境学单词。">
-<title>美式英语 · KK 音标与 3000 常用词</title>
+<meta name="description" content="练习 48 个 KK 音标和 美式英语常用词与短语。对比发音，放慢例句，跟着语境学单词。">
+<title>美式英语 · KK 音标与常用词汇</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box}
@@ -95,9 +95,9 @@ dialog a{display:inline-flex;color:#5940c8;font-weight:620;text-underline-offset
   <a class="course words" id="words" href="words/">
    <img alt="" class="art" src="words.svg" width="480" height="208">
    <div class="details">
-    <h2>美式英语 3000 词</h2>
-    <p class="intro">300 组常用词 · 7679 个例句 · 连读与弱读</p>
-    <div class="value"><span>已学单词</span><span><strong>0</strong> / 3000</span></div>
+    <h2>美式英语词汇</h2>
+    <p class="intro">单词与短语 · 连读与弱读</p>
+    <div class="value"><span>已学词条</span><span><strong>0</strong> / <span id="word-total"></span></span></div>
     <div class="track" aria-hidden="true"><i></i></div>
     <span class="go"><span>开始学词</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
    </div>
@@ -111,12 +111,16 @@ dialog a{display:inline-flex;color:#5940c8;font-weight:620;text-underline-offset
  </div>
  <p>登录同一个 GitHub 账号，手机和电脑就能接着学。点击右上角的账号，可查看同步状态或退出。</p>
  <p>未登录的进度只存在当前浏览器。第一次登录时，确认是自己的记录再点「合并到当前账号」。</p>
- <p>要接着学离线版的 3000 词，先在原来的词汇页打开「学习设置」，点「导出进度」。再到网页版点「导入进度」，选择刚才保存的 JSON 文件。</p>
+ <p>要接着学离线版的词汇，先在原来的词汇页打开「学习设置」，点「导出进度」。再到网页版点「导入进度」，选择刚才保存的 JSON 文件。</p>
  <p>导入会合并已学词和收藏，保留较新的学习日期，不影响 KK 音标。</p>
  <a href="words/#progress">打开词汇学习设置 →</a>
 </dialog>
-<script src="study.js"></script>
+<script src="study.js?v=9d3101c24827"></script>
 <script>
+const catalog = Study.catalog;
+document.querySelector('#words h2').textContent = '美式英语 ' + catalog.words + ' 词';
+document.querySelector('#words .intro').textContent = catalog.groups + ' 组单词与短语 · ' + catalog.examples + ' 个例句 · 连读与弱读';
+document.getElementById('word-total').textContent = catalog.words;
 const help = document.getElementById('help');
 document.querySelector('.help').addEventListener('click', () => help.showModal());
 document.querySelector('#help a').addEventListener('click', () => help.close());
@@ -130,7 +134,7 @@ function paint(id, count, max, start, resume) {
 function update() {
   const kk = Study.read('kk') || {}, words = Study.read('words') || {};
   paint('kk', Array.isArray(kk.known) ? kk.known.length : 0, 48, '开始跟读', '继续跟读');
-  paint('words', Object.keys(words.h || {}).length, 3000, '开始学词', '继续学词');
+  paint('words', Object.keys(words.h || {}).length, catalog.words, '开始学词', '继续学词');
 }
 window.addEventListener('pageshow', update);
 Study.listen('kk', update);

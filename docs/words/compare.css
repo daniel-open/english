@@ -82,3 +82,29 @@
   .contrast-line strong {font-size: 19px}
   .contrast-line .ic {height: 38px; min-width: 38px}
 }
+
+.contrast-link {
+  display: inline-flex; gap: 3px; align-items: center; padding: 2px 0;
+  color: var(--ink); text-align: left; text-decoration: none; overflow-wrap: anywhere;
+}
+.contrast-link .s {color: var(--purple); width: 15px; height: 15px; flex: none}
+.contrast-link:hover strong, .contrast-link:focus-visible strong {
+  color: var(--purple); text-decoration: underline; text-underline-offset: .17em;
+}
+.wordcard {scroll-margin-top: 4px}
+.comparison-back {
+  display: flex; align-items: center; gap: 4px; background: #ffffff14;
+  color: white; margin-right: auto; padding: 6px 12px 6px 7px; border-radius: 20px;
+}
+.comparison-back .s {width: 16px}
+.comparison-back:hover {background:#ffffff29}
+.eg .sense-number {color: var(--purple); font-variant-numeric: tabular-nums; margin-right: 7px}
+.eg .sense-title {color: #5943bf; font-size: 15px}
+.eg .sample + .sample, .eg .more-samples {margin-top: 14px; padding-top: 12px; border-top: 1px solid #e1dcf8}
+.eg .more-samples > summary {cursor: pointer; color: #65599d; font-size: 13px; font-weight: 600}
+.eg .more-samples[open] > summary {margin-bottom: 5px}
+@media (max-width: 810px) {
+  .wordcard {scroll-margin-top: 0}
+  .contrast-link {min-height: 38px}
+}
+.eg .sample .eg-title:has(.sense-title) {white-space: normal; overflow-wrap: anywhere}

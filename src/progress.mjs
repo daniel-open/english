@@ -1,3 +1,5 @@
+import {catalog} from './catalog.mjs';
+
 // Only the fields used by the lessons are eligible for synchronization.
 export const courses = ['kk','words'];
 export const legacy = {kk:'kk.private.lai.1', words:'american3000.v1'};
@@ -12,13 +14,13 @@ const bool = v=>typeof v==='boolean';
 const settings = {
   kk:{speed:v=>[.65,.8,1,1.15].includes(v),last:validKK},
   words:{
-    at:v=>index(v,3000),goal:v=>[10,20,30,50].includes(v),
+    at:v=>index(v,catalog.words),goal:v=>[10,20,30,50].includes(v),
     speed:v=>[.7,.85,1,1.15].includes(v),
     sentenceSpeed:v=>typeof v==='number' && v>=.5 && v<=1.25 && Math.round(v*20)/20===v,
     repeat:v=>[1,3].includes(v),hidden:bool,cover:v=>['','def','en','zh'].includes(v),guides:bool
   }
 };
-const isItem = (key,id)=>key==='star'?index(id,3000):key==='missed'?index(id,144):validKK(id);
+const isItem = (key,id)=>key==='star'?index(id,catalog.words):key==='missed'?index(id,144):validKK(id);
 const validMark = m=>m && ['k','m','n'].includes(m.s) && index(m.lv,7)
   && Number.isSafeInteger(m.d) && Number.isSafeInteger(m.due);
 // JSONB may reorder the properties of a review record on every round trip.
@@ -36,7 +38,7 @@ export function unpack(course,cells) {
       continue;
     }
     const [field,i]=key.split('.');
-    if(course==='words' && field==='h' && index(+i,3000) && validMark(value)){
+    if(course==='words' && field==='h' && index(+i,catalog.words) && validMark(value)){
       const {s,d,lv,due}=value;
       snapshot.h[+i]={s,d,lv,due};
     }else if(listFields[course].includes(field) && value===true){
@@ -63,7 +65,7 @@ export function flatten(course,data) {
   }
   if(course==='words'){
     for(const [key,mark] of Object.entries(data.h||{})){
-      if(!index(+key,3000) || String(+key)!==key || !validMark(mark))continue;
+      if(!index(+key,catalog.words) || String(+key)!==key || !validMark(mark))continue;
       const {s,d,lv,due}=mark;
       out['h.'+key]={s,d,lv,due};
     }

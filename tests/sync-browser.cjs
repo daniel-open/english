@@ -144,5 +144,20 @@ async function sign(p,who){
  a.switchTo(0);await sign(p,0);assert.equal(Object.keys((await get(p,'words')).h).length,3);
  assert.deepEqual(errors,[]);
  console.log('relogin OK',events.length,'requests, errors',errors.length);
+ await load(p,'words/');
+ const last=await p.evaluate(()=>Study.catalog.words-1);
+ await p.click('.list [data-x=groups]');
+ await p.selectOption('#grange',await p.locator('#grange option').last().getAttribute('value'));
+ await p.locator('.gp').last().click();
+ await p.locator('.wlist .wbtn').last().click();
+ await p.click('[data-x=rate][data-v=k]');await sync(p);
+ await load(m,'words/');
+ const expanded=await get(m,'words');
+ assert.equal(expanded.h[last].s,'k');
+ assert.equal(expanded.h[12].s,'m');
+ assert.equal(expanded.h[15].s,'k');
+ assert.equal(rows[accounts[1]].words.payload['h.'+last],undefined);
+ assert.deepEqual(errors,[]);
+ console.log('Expanded vocabulary and legacy marks synchronized without crossing accounts');
  }finally{await browser.close()}
 })().catch(err=>{console.error(err.stack?.slice(0,800),'errors',errors.slice(0,4));process.exitCode=1});

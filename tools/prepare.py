@@ -126,16 +126,16 @@ def add_comparisons(text, embedded=False):
         text = once(text, " case 'line':play(", " case 'contrast':play([i],'contrast'+i,state.repeat);break;\n case 'line':play(")
         text = once(text, ".eg summary,.eye-btn", ".eg summary,.contrast-card button,.eye-btn")
     assets = ["", "<!-- word-comparison -->"]
-    for file in ("compare.css", "contrasts.js", "compare.js"):
+    for file in ("compare.css", "contrasts.js", "sense-examples.js", "compare.js"):
         style = file.endswith(".css")
         if embedded:
             tag = "style" if style else "script"
             contents = (DOCS / "words" / file).read_text(encoding="utf-8")
             assets.append(f"<{tag}>\n{contents}</{tag}>")
-        elif style:
-            assets.append(f'<link rel="stylesheet" href="{file}">')
         else:
-            assets.append(f'<script src="{file}"></script>')
+            digest = sha256((DOCS / "words" / file).read_bytes()).hexdigest()[:12]
+            url = f"{file}?v={digest}"
+            assets.append(f'<link rel="stylesheet" href="{url}">' if style else f'<script src="{url}"></script>')
     assets.extend(["<!-- /word-comparison -->", "</head>"])
     return once(text, "</head>", "\n".join(assets))
 
@@ -194,7 +194,9 @@ def pack(text, kind):
         brand, section = "brand", '<nav class="navs"'
     else:
         words, examples, groups = read_var(copy, "[W,E,T]")[0]
-        assert len(words) == 3000 and len(groups) == 300
+        assert len(groups) == (len(words) + 9) // 10
+        assert len({word["w"] for word in words}) == len(words)
+        counts = {"words": len(words), "groups": len(groups), "examples": len(examples)}
         assert len(examples) == len(read_var(copy, "soundMap")[0]) == len(read_var(copy, "scenes")[0])
         assert all(0 <= w["a"] < len(clips) and all(0 <= i < len(examples) for i in w["e"]) for w in words)
         assert all(0 <= e[2] < len(clips) for e in examples)
@@ -217,6 +219,11 @@ def pack(text, kind):
     if "atob(" in copy or "/Users/" in copy or "file://" in copy:
         raise ValueError("Unexpected local resource")
     (directory / "index.html").write_text(copy, encoding="utf-8")
+    if not kk:
+        (DOCS.parent / "src/catalog.mjs").write_text(
+            "// Generated with the word lesson by tools/prepare.py\n"
+            f"export const catalog = {json.dumps(counts)};\n", encoding="utf-8"
+        )
     print(kind, len(clips), "references,", len(files), "audio files,", len(copy.encode()), "HTML bytes")
 
 

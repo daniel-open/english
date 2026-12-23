@@ -1,5 +1,6 @@
 import {session,authKey,endpoint,login,logout,finishLogin,loginReturn} from './cloud.mjs';
 import {createStore} from './store.mjs';
+import {catalog} from './catalog.mjs';
 import {guestSlot} from './progress.mjs';
 
 const kind=document.body.dataset.course;
@@ -33,7 +34,7 @@ function guard(){
 let timer,running=null,refresh=false,ready=false,busy=false,message='',warning=false;
 const store=createStore(storage,owner,guard,()=>schedule(500));
 const synchronize=owner?endpoint(owner,guard):null;
-window.Study={read:store.read,save:store.save,listen:store.listen};
+window.Study={catalog,read:store.read,save:store.save,listen:store.listen};
 const dialog=document.createElement('dialog');
 dialog.className='sync-dialog';
 dialog.setAttribute('aria-labelledby','sync-title');
@@ -112,7 +113,7 @@ function display(mode='account'){
         action('立即同步',async()=>{await sync(true);if(dialog.open)display()},'sync-primary'));
       if(store.guestInfo())body.append(action('合并本机进度',()=>display('merge')));
       const backup=store.backup();
-      if(backup?.records?.words)body.append(action('下载合并前的词汇备份',()=>download(backup.records.words,'美式英语3000词-合并前')));
+      if(backup?.records?.words)body.append(action('下载合并前的词汇备份',()=>download(backup.records.words,'美式英语'+catalog.words+'词-合并前')));
       if(backup?.records?.kk)body.append(action('下载合并前的音标备份',()=>download(backup.records.kk,'KK音标-合并前')));
       body.append(action('退出登录',async()=>{
         await sync(true);
