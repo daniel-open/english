@@ -93,7 +93,7 @@
 .comparison-home:hover {text-decoration: underline}
 .studyright,.study-left,.notes-panel {min-width: 0}
 .side-links,.side-links button {display: none}
-.study-left {display: contents}
+.study-left {display: flex; flex-direction: column; gap: var(--space)}
 .notes-panel {padding: 18px}
 .notes-panel h2 {display: flex; align-items: center; gap: 8px; font-size: 17px; margin-bottom: 14px}
 .notes-panel h2 .s {color: var(--purple)}
@@ -131,7 +131,7 @@
 .cols:has(.notes-panel) {--space: clamp(14px,1.3vw,24px); gap: var(--space)}
 @media (min-width: 811px) {
   body:has(.notes-panel) .wrap {max-width: 1730px; width: 96%}
-  .cols:has(.notes-panel) {grid-template-columns: minmax(0,1fr) minmax(0,1.03fr) minmax(0,2.52fr) minmax(0,1.11fr)}
+  .cols:has(.notes-panel) {grid-template-columns: minmax(248px,1fr) minmax(0,2.42fr) minmax(258px,1.08fr)}
   .cols:has(.notes-panel) .list {padding-inline: 10px}
   .cols:has(.notes-panel) .wbtn {gap: 6px}
   .cols:has(.notes-panel) .wr {padding-inline: 5px; gap: 4px}
@@ -140,8 +140,6 @@
   .return-strip ~ .cols .notes-panel {top: 147px; max-height: calc(100dvh - 165px)}
 }
 @media (min-width: 811px) and (max-width: 1499px) {
-  .cols:has(.notes-panel) {grid-template-columns: minmax(248px,1fr) minmax(0,2.42fr) minmax(258px,1.08fr)}
-  .study-left {display: flex; flex-direction: column-reverse; gap: var(--space)}
   .study-left .wr {min-height: 39px}
   .study-left .wbtn {min-height: 38px; font-size: 16px}
 }
@@ -175,7 +173,7 @@
   .comparison-back {font-size: 15px}
   .side-links button[data-note="compare"] {display: flex}
   .studyright {order: -1}
-  .contrast-card {order: 0}
+  .study-left .list {order: 0}
   .notes-panel {order: 1; padding: 15px}
   .notes-panel h2 {font-size: 16px; margin-bottom: 10px}
   .note-item .ic {height: 38px; min-width: 38px; font-size: 15px}

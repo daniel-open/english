@@ -28,8 +28,11 @@ async function check(p){
   const text=await form.inputValue();
   assert.equal(text,'social events\n123 / w');
   await p.click('.sample .coach summary >> nth=0');
-  await p.evaluate(()=>scrollTo(0,100));
+  // The comparison now sits below the entire group. Record the reader's
+  // position once the link is in view, before opening the related card.
+  await p.getByRole('button',{name:'查看 communal 完整词卡',exact:true}).scrollIntoViewIfNeeded();
   const y=await p.evaluate(()=>scrollY);
+  assert.ok(y>0);
   await open('communal');
   assert.equal(await at(),735);
   assert.equal(await form.inputValue(),'');

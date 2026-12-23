@@ -221,7 +221,7 @@ async function check(p) {
   await show('probably');
   assert.deepEqual(await words(), ['probably', 'maybe', 'likely', 'perhaps']);
   const layout = () => p.evaluate(() =>
-    ['.wordcard', '.eg', '.contrast-card', '.status', '.notes-panel', '.usage-guide'].map(selector => {
+    ['.wordcard', '.eg', '.contrast-card', '.status', '.notes-panel', '.usage-guide', '.study-left .list'].map(selector => {
       const r = document.querySelector(selector).getBoundingClientRect();
       return [r.left, r.top + scrollY, r.width, r.height];
     }));
@@ -239,12 +239,15 @@ async function check(p) {
     // The existing title fitter runs in the resize event before the next paint.
     await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const before = await layout();
-    const [main,, rail,, notes] = before;
+    const [main,, rail,, notes,, group] = before;
+    assert.equal(rail[0], group[0], 'same left edge '+width);
+    assert.equal(rail[2], group[2], 'same column width '+width);
+    assert.ok(rail[1] > group[1] + group[3], 'comparison below word group '+width);
     assert.ok(rail[0] + rail[2] <= width && rail[0] >= 0, 'outside viewport ' + width);
     if (width > 810) {
-      assert.equal(rail[1], main[1]);
+      assert.equal(group[1], main[1], 'word group at top '+width);
       assert.ok(rail[0]+rail[2] < main[0], 'compare at left '+width);
-    } else assert.ok(rail[1] > main[1] + main[3]);
+    } else assert.ok(group[1] > main[1] + main[3], 'mobile word card first '+width);
     assert.ok(notes[0] + notes[2] <= width && notes[0] >= 0);
     if (width >= 1150) assert.ok(notes[0] > main[0] + main[2], 'notes on right '+width);
     else assert.ok(notes[1] > main[1] + main[3]);
