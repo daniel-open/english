@@ -171,9 +171,29 @@ def add_comparisons(text, embedded=False):
         text = text.replace("每个词都可以记多条笔记，按 Ctrl 或 ⌘ 加回车也能保存。",
                             "选中单词、例句、跟读提示或场景，点气泡图标写留言。可以粘贴表格，按 Ctrl 或 ⌘ 加回车保存。"
                             "鼠标移到原文或留言上可查看连线。点留言里的引文能回到原文。")
+    if "ratingControls.buttons()" not in text:
+        text = once(text, """['n','m','k'].map(x=>'<button class="'+x+'" '+attr('rate',x)+'>'+I(x)+label[x]+'</button>').join('')""",
+                    "ratingControls.buttons()")
+        text = once(text, "fit();paintAudio();notebook.restore();",
+                    "fit();paintAudio();notebook.restore();ratingControls.mount();")
+        text = once(text, ".sentence-rate,.eg button", ".status button,.sentence-rate,.eg button")
+        # Commit the score and resume position together before animating. Quiz answers stay immediate.
+        text = once(text, "function mark(i,s){", "function mark(i,s,persist=true){")
+        text = once(text, "][lv]:0)};save()", "][lv]:0)};if(persist)save()")
+        text = once(text, "function rate(s){", "function rate(s){\n if(ratingControls.busy())return;")
+        text = once(text, "bookmark};mark(i,s);", "bookmark};mark(i,s,false);")
+        text = once(text, """ if(to!==undefined){openWord(to,false,true);return}
+ if(!review&&!looking){bookmark=index.find(x=>x>i&&!status(x))??index.find(x=>!status(x))??i;save()}""",
+                    """ if(!review&&!looking)bookmark=to??index.find(x=>x>i&&!status(x))??index.find(x=>!status(x))??i;
+ save();updateMetrics();
+ ratingControls.play(s,()=>advanceRating(i,arr,to))
+}
+function advanceRating(i,arr,to){
+ if(to!==undefined){openWord(to,false,true);return}""")
     assets = ["", "<!-- word-comparison -->"]
     for file in ("compare.css", "contrasts.js", "sense-examples.js", "nuances.js", "usage-lessons.js",
-                 "compare.js", "note-format.js", "annotations.js", "notes.js", "favorites.js"):
+                 "compare.js", "note-format.js", "annotations.js", "notes.js", "favorites.js",
+                 "ratings.css", "ratings.js"):
         style = file.endswith(".css")
         if embedded:
             tag = "style" if style else "script"

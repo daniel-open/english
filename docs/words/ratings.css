@@ -1,0 +1,112 @@
+/* One moving glass rim across three equally sized, clear controls. */
+.wordcard .status {
+  --space:12px;
+  --slot:0;
+  --rim:transparent;
+  --coral:#b3322d;
+  --honey:#934700;
+  --sea:#006c5f;
+  position:relative;
+  gap:var(--space);
+  isolation:isolate;
+}
+.wordcard .status button[data-x=rate] {
+  position:relative;
+  overflow:hidden;
+  border:1px solid #ffffffa1;
+  background:linear-gradient(155deg,#ffffff61,#ffffff14 48%,#ffffff32),#ffffff12;
+  box-shadow:var(--soft-edge);
+  color:var(--ink-rating);
+  filter:none;
+  transform:none;
+  scale:1;
+  white-space:nowrap;
+}
+.wordcard .status .n {--ink-rating:var(--coral);--paint:linear-gradient(162deg,#ff9081,#d1443b 36%,#b22c31 86%,#de5147)}
+.wordcard .status .m {--ink-rating:var(--honey);--paint:linear-gradient(162deg,#ffc660,#bd6804 36%,#9f4b00 86%,#d87b08)}
+.wordcard .status .k {--ink-rating:var(--sea);--paint:var(--jade)}
+.wordcard .status .rating-face {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:inherit;
+  pointer-events:none;
+}
+.wordcard .status button svg.s {
+  display:block;
+  width:1.36em;
+  height:1.36em;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2.35;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.wordcard .status::after {
+  content:"";
+  pointer-events:none;
+  box-sizing:border-box;
+  z-index:-1;
+  position:absolute;
+  inset:-3px auto -3px -3px;
+  width:calc((100% - 2 * var(--space)) / 3 + 6px);
+  border-radius:99px;
+  border:1.5px solid #fff;
+  background:radial-gradient(ellipse 96px 46px at var(--spot-x) var(--spot-y),#ffffff80,transparent),
+    linear-gradient(168deg,#ffffff38,transparent 58%,#ffffff26);
+  box-shadow:0 0 0 1px var(--rim),0 6px 15px -6px var(--rim),inset 0 1.5px 2px white,inset 0 -2px 4px #ffffffce;
+  transform:translateX(calc(var(--slot) * (100% + var(--space) - 6px)));
+  opacity:0;
+  transition:opacity .15s;
+}
+.wordcard .status[data-hover=n] {--rim:#df534e90}
+.wordcard .status[data-hover=m] {--rim:#df8708ab}
+.wordcard .status[data-hover=k] {--rim:#009d8cb0}
+.wordcard .status[data-hover]::after {opacity:1}
+.wordcard .status[data-glide]::after {
+  transition:opacity .13s,transform .31s cubic-bezier(.2,.82,.22,1.055),box-shadow .24s;
+}
+.wordcard .status button.rating-picked {
+  border-color:transparent;
+  box-shadow:var(--gel);
+}
+.wordcard .rating-fill {
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  color:#fff;
+  background:var(--paint);
+  box-shadow:var(--gel);
+  animation:rating-pour .52s cubic-bezier(.36,.04,.18,1) both;
+}
+.wordcard .rating-picked:is(.n,.k) path {
+  stroke-dasharray:1;
+  animation:rating-stroke .29s .055s ease-in-out both;
+}
+.wordcard .rating-picked.n path {animation-duration:.16s}
+.wordcard .rating-picked.n path + path {animation-delay:.205s}
+.wordcard .rating-picked.m svg {
+  transform-origin:50% 84%;
+  animation:rating-wobble .43s ease-in-out both;
+}
+@keyframes rating-pour {
+  from {clip-path:inset(0 100% 0 0 round 99px)}
+  78%,to {clip-path:inset(0 0 0 0 round 99px)}
+}
+@keyframes rating-stroke {
+  from {stroke-dashoffset:1;opacity:0}
+  6% {opacity:1}
+  to {stroke-dashoffset:0;opacity:1}
+}
+@keyframes rating-wobble {
+  0%,100% {transform:rotate(0) scale(1)}
+  20% {transform:rotate(-26deg) scale(1.16)}
+  41% {transform:rotate(21deg) scale(1.14)}
+  62% {transform:rotate(-12deg) scale(1.08)}
+  81% {transform:rotate(6deg) scale(1.03)}
+}
+@media (max-width:1020px) {.wordcard .status {--space:7px}}
+@media (max-width:445px) {.wordcard .status {--space:6px}}
+@media (prefers-reduced-motion:reduce) {
+  .wordcard .status::after,.wordcard .status[data-glide]::after {transition:none}
+}

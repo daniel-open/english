@@ -266,6 +266,8 @@ dialog{background:white;color:var(--ink);border:1px solid var(--line);border-rad
 <script src="annotations.js?v=2dee5290c85b"></script>
 <script src="notes.js?v=551c0ead72f3"></script>
 <script src="favorites.js?v=6dad7eac6ef8"></script>
+<link rel="stylesheet" href="ratings.css?v=46d5894983a2">
+<script src="ratings.js?v=3aa8400d7514"></script>
 <!-- /word-comparison -->
 
 <!-- liquid-glass -->
@@ -793,24 +795,29 @@ function study(){
  const defs=definitions(w,W[i],i);
  const next='<div class="bar foot"><div class="row">'+ic('prev','prev','上一个单词')+ic('next','next','下一个单词')+'<span class="desk"><kbd>空格</kbd> 听单词　<kbd>回车</kbd> 遮住 / 揭晓　<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 评分</span></div><div class="row">'+(historyOne?'<button class="row link" data-x="undo">'+I('undo')+'撤销</button>':'')+'<button class="link" data-x="settings">学习设置</button></div></div>';
  const hero='<div class="hero"><div class="bar">'+notebook.shortcuts()+'<div class="row">'+(status(i)?label[status(i)]:'')+star(i)+'</div></div><div class="banner"><div><h2 lang="en-US">'+w.w+'</h2><strong>['+w.k+']</strong></div>'+bird+'</div><div class="soundrow"><button class="mainPlay" aria-label="播放或停止单词" data-x="word" data-aud="word">'+I('play')+'</button><button class="speak" data-x="word" data-aud="word"><span id="listenLabel">美式发音</span>'+wave+'</button><select aria-label="单词语速" title="单词语速" id="speed">'+[.7,.85,1,1.15].map(x=>'<option value="'+x+'" '+(state.speed===x?'selected':'')+'>'+(x===1?'1.0':x)+'×</option>').join('')+'</select><button class="repeat '+(state.repeat===3?'on':'')+'" title="切换播放次数" data-x="repeat">'+I('loop')+state.repeat+' 次</button></div></div>';
- const card='<section class="studyright"><div class="panel wordcard'+(w.list?' with-forms':'')+'">'+hero+'<div class="content">'+defs+'<div class="status">'+['n','m','k'].map(x=>'<button class="'+x+'" '+attr('rate',x)+'>'+I(x)+label[x]+'</button>').join('')+'</div></div></div><div class="actions">'+(review||looking?btn('study','接着学新词','book','','light'):'')+seqBtn('linked','单词 + 例句')+btn('quick','本组自测','test','','light')+'</div>'+next+'</section>';
+ const card='<section class="studyright"><div class="panel wordcard'+(w.list?' with-forms':'')+'">'+hero+'<div class="content">'+defs+'<div class="status">'+ratingControls.buttons()+'</div></div></div><div class="actions">'+(review||looking?btn('study','接着学新词','book','','light'):'')+seqBtn('linked','单词 + 例句')+btn('quick','本组自测','test','','light')+'</div>'+next+'</section>';
  root.innerHTML=head(caption)+'<div class="mob mobilegroup">'+chooser(g)+switcher(g)+'</div>'+comparisonBackButton()+
   '<div class="cols"><div class="study-left">'+list+(window.renderComparison?.(w) || '')+'</div>'+card+'<div class="study-side">'+notebook.render(i)+usageGuide(w)+'</div></div>';
- fit();paintAudio();notebook.restore();
+ fit();paintAudio();notebook.restore();ratingControls.mount();
 }
 function fit(){let el=$('.banner h2');if(!el)return;let size=innerWidth<440?42:innerWidth<1050?49:60;el.style.fontSize=size+'px';el.style.whiteSpace='nowrap';while(el.scrollWidth>el.clientWidth+1&&size>15)el.style.fontSize=(--size)+'px';el.style.whiteSpace=''}
 window.addEventListener('resize',fit);
-function mark(i,s){
+function mark(i,s,persist=true){
  let d=day(),prev=state.h[i],lv=s==='k'?Math.min(6,(prev?.lv||0)+(prev?.s==='k'&&prev.d===d?0:1)):0;
- state.h[i]={s,d,lv,due:d+(s==='k'?[1,1,3,7,14,30,60][lv]:0)};save()
+ state.h[i]={s,d,lv,due:d+(s==='k'?[1,1,3,7,14,30,60][lv]:0)};if(persist)save()
 }
 function rate(s){
+ if(ratingControls.busy())return;
  stop();const i=state.at,arr=currentPack(),j=arr.indexOf(i);
- historyOne={i,prev:state.h[i],review,looking,bookmark};mark(i,s);
+ historyOne={i,prev:state.h[i],review,looking,bookmark};mark(i,s,false);
  let to=arr[j+1];
  if(to===undefined&&!review)to=arr.find(x=>!status(x));
+ if(!review&&!looking)bookmark=to??index.find(x=>x>i&&!status(x))??index.find(x=>!status(x))??i;
+ save();updateMetrics();
+ ratingControls.play(s,()=>advanceRating(i,arr,to))
+}
+function advanceRating(i,arr,to){
  if(to!==undefined){openWord(to,false,true);return}
- if(!review&&!looking){bookmark=index.find(x=>x>i&&!status(x))??index.find(x=>!status(x))??i;save()}
  study();finish=arr.slice();let nk=arr.filter(x=>status(x)==='k').length;
  pop('本组练完了','<div class="empty" style="padding:18px 4px"><h2>认识 '+nk+' / '+arr.length+' 个</h2><p>模糊和不认识的词会优先进入复习。</p><div class="actions">'+btn('quick','本组自测','test')+(review||looking?btn('study','接着学新词','book','','light'):group(i)===totalGroups-1?btn('shelf','去复习','review','','light'):btn('ng','下一组','arrow','','light'))+btn('undo','撤销上次评分','undo','','light')+'</div></div>')
 }
@@ -986,7 +993,7 @@ document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.isComposing)return;
  if(e.key==='Escape'){stop();if(modal.open)closeModal();else if(view==='study'&&comparisonTrail.length)returnToComparison();return}
  if(modal.open||e.target.matches('input,textarea,select'))return;let k=e.key;
- if((k===' '||k==='Enter')&&e.target.closest('.sentence-rate,.eg button,.eg summary,.usage-guide button,.contrast-card button,.contrast-card a,.return-strip button,.side-links button,[data-x=star],.eye-btn,.veil,.verb-forms button,.usage'))return;
+ if((k===' '||k==='Enter')&&e.target.closest('.status button,.sentence-rate,.eg button,.eg summary,.usage-guide button,.contrast-card button,.contrast-card a,.return-strip button,.side-links button,[data-x=star],.eye-btn,.veil,.verb-forms button,.usage'))return;
  if(k==='/'){e.preventDefault();act('search');return}
  if(view==='study'||review){
  let x=({' ':'word',ArrowLeft:'prev',ArrowRight:'next',Enter:'hide',w:'linked','1':'n','2':'m','3':'k'})[k];

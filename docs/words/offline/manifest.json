@@ -1,12 +1,12 @@
 {
-  "size": 228536388,
-  "sha256": "778ef2b68bb4eb55d136ad025a7076126c989bab599f8ae110bf30cc76df7cbf",
+  "size": 228543243,
+  "sha256": "2ebd3f7b767e988ba3f50470e47796f04cd7c8dc451883eaa1f0f1945e2a3067",
   "index": "audio-9a8d400a8aff2684.json",
   "blocks": [
     [
-      "fcd8b3e76d717ac22a223b9c69ce684ca696dc75e56c75971ef59c0c2f8fdd2f",
-      2918891,
-      1050047
+      "112345f7c6100142cbb984afaf9aff232c095c44382cf784079ea3bcb829345c",
+      2925611,
+      1052103
     ],
     [
       "bc7cbe4cc6cb8ee6cac7e2dcd36a0605bad17e077a4a01c84d4eb0194c0fe811",
@@ -279,9 +279,9 @@
       1051245
     ],
     [
-      "b6cc86cf4fa41e42c2032c3f921994c50b5b493e1cb9ce4187a1d564b9f28193",
-      1392954,
-      423258
+      "be5be342e00bd02991a5b455d01903e191e7ae370f248a125ff5f66c9dbc9cce",
+      1393089,
+      423293
     ]
   ],
   "shell": {
@@ -293,7 +293,7 @@
     "icon.svg": "1eb8b43fb0d82a3dd7cf08aef341715dac4ff029fd6c4203395bf5db54fbb393",
     "sounds.svg": "36bd0484ec353f21f1fba210bf0564539638f22b388359ce360eb55af093cdcc",
     "words.svg": "590e28e8629fa88eb1a6b3f76231df8fe130096551856f95c275f0fe87fcbde1",
-    "words/index.html": "1a6148404999f7e35f15af7be2af71a3ac21a908a10404003ef630e347832c05",
+    "words/index.html": "f51364b161860888f8c641e297e0952a6b03899c13d806647479514485e0be6e",
     "words/compare.css": "6e8025f869df1c2385dcf71fc1406e2b92bd094a23273c434b0075b9ec7784de",
     "words/compare.js": "58ed5176190adf5ddd1fc963baff51de47345fff9064e4792384d9d30676ae24",
     "words/contrasts.js": "926614d9f8ec2c5de178b41e3f6a3323899204a46288abec0443be5e12b1d820",
@@ -303,7 +303,9 @@
     "words/annotations.js": "2dee5290c85bcd7d814732072999640b6ca27e4f63632e36c104800596e47061",
     "words/notes.js": "551c0ead72f3d46ab9c8c3ba87bd0f26cc521fdf25dc8f9dcb052c10c8e6f4d0",
     "words/favorites.js": "6dad7eac6ef8d6a8c683bb93fabb5b1bea7d077f1ebf92802bbef572d10dff46",
+    "words/ratings.css": "46d5894983a2c669601bdca0409233fb85ec2bc4e521f291716c0ac76d69fa98",
+    "words/ratings.js": "3aa8400d75148139ef61653c547867236085e6ea3f3e7723be922ceeb8bf9138",
     "words/sense-examples.js": "9d75cdf7a5966003e1b7e108e62b9e615cc60fbfea38ccbd0180440caac0ee92"
   },
-  "version": "79c997fda77e8695"
+  "version": "2d78769ea43cd19a"
 }
