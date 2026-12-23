@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="208" viewBox="0 0 480 208">
+  <ellipse cx="240" cy="184" rx="96" ry="9" fill="#6242cb" opacity=".14"/>
+  <g stroke="#c6b7fc" fill="none" stroke-width="5.5" stroke-linecap="round">
+    <path d="M22 104v6m12-18v30m12-42v54m12-34v14m12-29v44m12-61v78m12-64v50m12-35v20m12-26v32m12-20v9"/>
+    <path d="M350 102v10m12-19v28m12-41v54m12-65v76m12-58v40m12-31v22m12-40v58m12-48v38m12-26v14m12-9v4"/>
+  </g>
+  <g stroke="#352866" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M150 123v-17C150-14 330-14 330 106v17h-19v-14c0-97-142-97-142 0v14Z" fill="#ffb043"/>
+    <path d="M154 92C165 0 313 0 326 92c-6-4-10-4-15-1C294 15 186 15 169 91Q161 87 154 92Z" fill="#ffd178"/>
+    <path d="M170 63Q188 30 229 26" fill="none" stroke="#fff1bc" stroke-width="5"/>
+    <g transform="rotate(-7,240,119)">
+      <rect x="177" y="75" width="128" height="96" rx="22" fill="#b09af8"/>
+      <rect x="177" y="67" width="128" height="96" rx="22" fill="#fffdf5"/>
+      <path d="M202 96h-7v41h7m77-41h7v41h-7" fill="none" stroke="#a795ed" stroke-width="5"/>
+      <text x="240" y="134" font-family="Helvetica Neue,Arial,sans-serif" font-weight="bold" font-size="66" text-anchor="middle" fill="#6446da" stroke="none">æ</text>
+    </g>
+    <g id="ear">
+      <path d="M161 92q-25-3-25 23v12q0 23 25 22Z" fill="#fa9a37"/>
+      <rect x="151" y="85" width="28" height="71" rx="13" fill="#ffcc66"/>
+      <path d="M159 120v-20q0-5 5-6" fill="none" stroke="#fff4c4"/>
+    </g>
+    <use href="#ear" transform="translate(480 0) scale(-1 1)"/>
+  </g>
+  <g fill="#8165dc"><path d="M113 20Q114 36 129 38Q115 40 113 55Q111 40 97 38Q111 36 113 20M383 142Q385 155 398 157Q385 159 383 173Q381 159 368 157Q381 155 383 142"/>
+    <circle cx="142" cy="57" r="3"/><circle cx="103" cy="153" r="3"/>
+  </g>
+  <path d="M373 50V25l23-5v24" stroke="#7655db" fill="none" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="#7655db"><ellipse cx="367" cy="51" rx="8" ry="6" transform="rotate(-18 367 51)"/><ellipse cx="390" cy="45" rx="8" ry="6" transform="rotate(-18 390 45)"/></g>
+  <path d="M110 158Q110 170 122 171Q110 173 110 185Q108 173 97 171Q108 170 110 158M339 44Q340 55 350 56Q340 58 339 68Q337 58 327 56Q337 54 339 44" fill="#f3a332"/>
+</svg>
