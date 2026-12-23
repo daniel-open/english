@@ -78,8 +78,8 @@ Study.listen('kk',p=>{
 });
 """)
     else:
-        replace('<i data-i="tune"></i></button></div></div></header>',
-                '<i data-i="tune"></i></button><div data-sync></div></div></div></header>')
+        replace('<i data-i="tune"></i></button>',
+                '<i data-i="tune"></i></button><div data-sync></div>')
         replace(",storeKey='american3000.v1',hom=", ",hom=")
         replace("JSON.parse(localStorage.getItem(storeKey))", "Study.read('words')")
         replace("localStorage.setItem(storeKey,snapshot());", "Study.save('words',JSON.parse(snapshot()));")
@@ -109,6 +109,7 @@ Study.listen('words',s=>{
  hidden=coverName(state);
  if(view==='study'||review){study();paintAudio()}
  else if(view!=='test'){nav();library()}
+ else updateMetrics()
 });
 """)
     return text
@@ -214,7 +215,7 @@ def pack(text, kind):
         copy = once(copy, "音频没播出来，请用 Safari 或 Chrome 打开。", "音频加载失败，请检查网络后重试。")
         copy = once(copy, "e.target.closest('button')", "e.target.closest('button,a')")
         copy = once(copy, "\ndraw();\n", "\ndraw();\nfunction showProgress(){if(location.hash==='#progress'){history.replaceState(null,'',location.pathname+location.search);settings()}}\nwindow.addEventListener('hashchange',showProgress);showProgress();\n")
-        brand, section = "logo", '<nav id="tabs"'
+        brand, section = "logo", '<div class="word-metrics"'
     copy = once(copy, '<button class="'+brand+'"', HOME + '<button class="'+brand+'"')
     copy = once(copy, section, "</div>\n" + section)
     copy = once(copy, "</style>", STYLE + "</style>")
