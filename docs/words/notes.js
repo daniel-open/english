@@ -33,7 +33,7 @@ const notebook = (() => {
     const stamp = new Date(created);
     return '<li class="note-item" data-id="'+id+'"><div class="bar"><time datetime="'+stamp.toISOString()+'">'+
       esc(date.format(stamp))+'</time><div class="row"><button type="button" class="ic" data-note="edit" aria-label="编辑笔记">'+pen+
-      '</button><button type="button" class="ic" data-note="remove" aria-label="删除笔记">'+trash+'</button></div></div>'+
+      '</button><button type="button" class="ic" data-note="remove" aria-label="删除笔记" aria-haspopup="dialog">'+trash+'</button></div></div>'+
       '<p dir="auto">'+esc(text)+'</p></li>';
   }
   function render(i){
@@ -81,6 +81,40 @@ const notebook = (() => {
     toast('笔记未保存，请检查浏览器存储空间。');
     return false;
   }
+  function confirmChange(removing,preview){
+    if(playMode==='series')stop();
+    const dialog=document.createElement('dialog');
+    dialog.className='note-confirm';
+    dialog.setAttribute('role','alertdialog');
+    dialog.setAttribute('aria-labelledby','note-question');
+    dialog.setAttribute('aria-describedby','note-preview');
+    dialog.innerHTML='<form method="dialog">'+
+      '<span class="note-symbol">'+(removing?trash:pen)+'</span>'+
+      '<h2 id="note-question">'+(removing?'删除这条笔记？':'放弃这次修改？')+'</h2>'+
+      '<p id="note-preview" dir="auto"></p>'+
+      '<div><button value="cancel" autofocus>'+(removing?'取消':'继续编辑')+'</button>'+
+      '<button value="confirm">'+(removing?'删除':'放弃修改')+'</button></div></form>';
+    dialog.querySelector('p').textContent=preview;
+    // Keep lesson shortcuts inactive even if the browser moves focus to the body.
+    function onKey(event){
+      event.stopPropagation();
+      if(event.key==='Tab' && !event.ctrlKey && !event.altKey && !event.metaKey){
+        event.preventDefault();
+        dialog.querySelector('button:not(:focus)').focus();
+      }
+    }
+    dialog.onclick=event=>{if(event.target===dialog)dialog.close()};
+    document.body.append(dialog);
+    return new Promise(resolve=>{
+      dialog.onclose=()=>{
+        document.body.removeEventListener('keydown',onKey);
+        dialog.remove();
+        resolve(dialog.returnValue==='confirm');
+      };
+      dialog.showModal();
+      document.body.addEventListener('keydown',onKey);
+    });
+  }
   document.addEventListener('focusin',event=>{
     if(event.target.id==='note-editor' && playMode==='series')stop();
   });
@@ -110,7 +144,7 @@ const notebook = (() => {
     refresh();
     toast(d.id && !update?'原笔记有变动，已另存为新笔记。':'笔记已保存');
   });
-  document.addEventListener('click',event=>{
+  document.addEventListener('click',async event=>{
     const b=event.target.closest('button[data-note]');
     if(!b)return;
     const action=b.dataset.note, i=state.at, d=draft(i);
@@ -126,12 +160,25 @@ const notebook = (() => {
     }
     const id=b.closest('.note-item')?.dataset.id, row=state.notes?.[id];
     if(!row || row[0]!==i)return;
+    if(action==='edit' && d.id===id){editor().focus();return}
+    const removing=action==='remove';
+    if(removing || (action==='edit' && d.id && d.edit!==d.original)){
+      const accepted=await confirmChange(removing,removing?row[2]:'切换笔记后，未保存的修改会丢失。');
+      if(!accepted){
+        if(!removing && state.at===i)editor()?.focus({preventScroll:true});
+        else b.focus({preventScroll:true});
+        return;
+      }
+      // Another device may have replaced the note while the dialog was open.
+      const current=state.notes?.[id];
+      if(state.at!==i || !editor() || !current || current.some((value,j)=>value!==row[j])){
+        toast('笔记或学习位置已更新，请重新确认。');return;
+      }
+    }
     if(action==='edit'){
-      if(d.id===id){editor().focus();return}
-      if(d.id && d.edit!==d.original && !confirm('放弃正在编辑的修改？'))return;
       drafts.set(i,{text:d.text,id,edit:row[2],original:row[2]});
       refresh(true);
-    }else if(action==='remove' && confirm('删除这条笔记？')){
+    }else if(removing){
       const next={...state.notes};
       delete next[id];
       if(!commit(next))return;

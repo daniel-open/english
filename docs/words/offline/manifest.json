@@ -1,12 +1,12 @@
 {
-  "size": 228484587,
-  "sha256": "51908ac39eb7a54eb55dd0c1bda1f0143b650e01b77076ed67ee3da46c5b7512",
+  "size": 228489936,
+  "sha256": "3f205129b04423d7c429003c99215477e0854b95ce0104fd882778a3ca188191",
   "index": "audio-9a8d400a8aff2684.json",
   "blocks": [
     [
-      "6138f2282236e3b75db68eb7a3372a1135f65e53674cba0b1fcd40a0d34b0ed0",
-      2866998,
-      1033772
+      "791c16b0aac52b8529d5a0f9863dcdbd88e41e3dbcf4578d1ed67192692d73cb",
+      2872347,
+      1035494
     ],
     [
       "bc7cbe4cc6cb8ee6cac7e2dcd36a0605bad17e077a4a01c84d4eb0194c0fe811",
@@ -293,14 +293,14 @@
     "icon.svg": "1eb8b43fb0d82a3dd7cf08aef341715dac4ff029fd6c4203395bf5db54fbb393",
     "sounds.svg": "36bd0484ec353f21f1fba210bf0564539638f22b388359ce360eb55af093cdcc",
     "words.svg": "590e28e8629fa88eb1a6b3f76231df8fe130096551856f95c275f0fe87fcbde1",
-    "words/index.html": "774beff92644a831dee245fe1697effef8f232a81274fe40a33e6e3b6b60a997",
-    "words/compare.css": "2d39500126630920fe78fc749c8fe488429761cc50c9c6f5424ecd72e137547e",
+    "words/index.html": "e114a4bd16cac9df45a08df26039c4d77cf07194d4147aac3898892c34f5b4c7",
+    "words/compare.css": "562013715b5e77f3d510ce10663add3c9431ba6d358d2389c998e35f2db35ec3",
     "words/compare.js": "58ed5176190adf5ddd1fc963baff51de47345fff9064e4792384d9d30676ae24",
     "words/contrasts.js": "926614d9f8ec2c5de178b41e3f6a3323899204a46288abec0443be5e12b1d820",
     "words/nuances.js": "399b1728cc86b72b2ed5823c98ede543ecadbf51618ba227992a76ab65afa0df",
     "words/usage-lessons.js": "2784e970c2c517ec1037bc4d99bbff174f93841a2326ffdb86a927e048b552fd",
-    "words/notes.js": "6a1713768b21ca1d00e2da2f18f4f92de44a5553563e7565635ad5799cef6b01",
+    "words/notes.js": "668ee29805ec56a1d8b43bd9573c601882368dcddfee742224212658566d3cb1",
     "words/sense-examples.js": "9d75cdf7a5966003e1b7e108e62b9e615cc60fbfea38ccbd0180440caac0ee92"
   },
-  "version": "5b25bcf691aeb38a"
+  "version": "365270c930d4f128"
 }

@@ -2,13 +2,26 @@
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
-const {chromium}=require('playwright');
+const {chromium,webkit}=require('playwright');
 
 async function check(p){
   const name=()=>p.locator('.banner h2').textContent();
   const notes=()=>p.locator('.note-item p').allTextContents();
   const open=word=>p.getByRole('button',{name:'查看 '+word+' 完整词卡',exact:true}).click();
   const form=p.locator('#note-editor'), submit=p.locator('#note-form [type=submit]');
+  const alert=p.getByRole('alertdialog');
+  const closed=()=>p.locator('.note-confirm').waitFor({state:'detached'});
+  const remove=async preview=>{
+    await p.locator('[data-note=remove]').first().click();
+    assert.equal(await alert.locator('h2').textContent(),'删除这条笔记？');
+    assert.equal(await alert.locator('p').textContent(),preview);
+    assert.equal(await alert.locator('img').count(),0);
+    assert.equal(await alert.locator('button:focus').textContent(),'取消');
+  };
+  const choose=async name=>{
+    await alert.getByRole('button',{name,exact:true}).click();
+    await closed();
+  };
   const back=p.locator('.comparison-back');
   const at=()=>p.evaluate(()=>JSON.parse(snapshot()).at);
   const loaded=()=>p.waitForSelector('#note-editor');
@@ -63,19 +76,52 @@ async function check(p){
   await p.reload({timeout:40000});await loaded();
   assert.equal(await name(),'social');
   assert.deepEqual(await notes(),[markup,text]);
+  await remove(markup);
+  await p.keyboard.press('Enter');
+  await closed();
+  assert.deepEqual(await notes(),[markup,text]);
   await form.fill('my draft');
   await p.locator('[data-note=edit]').first().click();
   assert.equal(await form.inputValue(),markup);
   await form.fill('我的造句。');
+  await p.locator('[data-note=edit]').last().click();
+  await choose('继续编辑');
+  assert.equal(await form.inputValue(),'我的造句。');
+  await p.locator('[data-note=edit]').last().click();
+  await choose('放弃修改');
+  assert.equal(await form.inputValue(),text);
+  await p.locator('[data-note=edit]').first().click();
+  await form.fill('我的造句。');
   await submit.click();
   assert.equal(await form.inputValue(),'my draft');
   assert.deepEqual(await notes(),['我的造句。',text]);
-  p.once('dialog',d=>d.dismiss());
-  await p.locator('[data-note=remove]').first().click();
-  assert.equal((await notes()).length,2);
-  p.once('dialog',d=>d.accept());
-  await p.locator('[data-note=remove]').first().click();
+  const before=await p.evaluate(()=>snapshot());
+  await remove('我的造句。');
+  await p.keyboard.press('Tab');
+  assert.equal(await alert.locator('button:focus').textContent(),'删除');
+  await p.keyboard.press('Tab');
+  assert.equal(await alert.locator('button:focus').textContent(),'取消');
+  await p.keyboard.press('ArrowRight');
+  await p.keyboard.press('3');
+  await choose('取消');
+  assert.equal(await p.evaluate(()=>snapshot()),before);
+  await remove('我的造句。');
+  await p.mouse.click(5,5);
+  await closed();
+  assert.deepEqual(await notes(),['我的造句。',text]);
+  // A refresh from a second device should invalidate this confirmation.
+  await remove('我的造句。');
+  await p.evaluate(()=>{
+    const id=document.querySelector('.note-item').dataset.id;
+    state.notes[id]=[...state.notes[id].slice(0,2),'另一台设备的修改'];
+    study();
+  });
+  await choose('删除');
+  assert.deepEqual(await notes(),['另一台设备的修改',text]);
+  await remove('另一台设备的修改');
+  await choose('删除');
   assert.deepEqual(await notes(),[text]);
+  assert.equal(await form.inputValue(),'my draft');
   await p.click('#tabs [data-x=words]');
   await p.click('[data-x=filter][data-v=notes]');
   assert.equal(await p.locator('.entry').count(),2);
@@ -98,8 +144,9 @@ async function check(p){
   };
   await apply(original);
   assert.deepEqual(await notes(),[text]);
-  p.once('dialog',d=>d.accept());
-  await p.locator('[data-note=remove]').first().click();
+  await remove(text);
+  await choose('删除');
+  assert.deepEqual(await notes(),[]);
   await apply(backup);
   assert.deepEqual(await notes(),[text]);
   await p.setViewportSize({width:390,height:780});
@@ -110,6 +157,12 @@ async function check(p){
   await p.click('.side-links [data-note=write]');
   assert.deepEqual(await notes(),['a communal kitchen']);
   assert.ok(await form.evaluate(el=>document.activeElement===el));
+  await remove('a communal kitchen');
+  assert.ok(await alert.evaluate(el=>el.scrollWidth===el.clientWidth && el.offsetWidth<innerWidth));
+  await p.keyboard.press('Escape');
+  await closed();
+  assert.equal(await name(),'communal');
+  assert.deepEqual(await notes(),['a communal kitchen']);
   assert.ok((await back.boundingBox()).y>=0 && (await back.boundingBox()).y<150);
   await back.click();
   assert.equal(await name(),'social');
@@ -125,7 +178,8 @@ async function check(p){
   console.log('Navigation, notes, backup, filtering, mobile return and quota handling OK');
 }
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
+  const browser=process.env.TEST_BROWSER==='webkit' ? await webkit.launch() :
+    await chromium.launch({executablePath:process.env.CHROME_BIN});
   try {
     const p=await browser.newPage({viewport:{width:1650,height:850}});
     const errors=[];

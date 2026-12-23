@@ -145,8 +145,9 @@ async function sign(p,who){
  await m.click(css);await act(m,'立即同步');await sync(m);await m.click('.sync-close');
  assert.equal(await m.inputValue('#note-editor'),'未提交的草稿');
  assert.deepEqual((await noteList(m)).sort(),['手机离线','电脑修改']);
- m.once('dialog',d=>d.accept());
- await m.locator('.note-item').filter({hasText:'手机离线'}).locator('[data-note=remove]').click();await sync(m);
+ await m.locator('.note-item').filter({hasText:'手机离线'}).locator('[data-note=remove]').click();
+ await m.getByRole('alertdialog').getByRole('button',{name:'删除',exact:true}).click();
+ await m.locator('.note-confirm').waitFor({state:'detached'});await sync(m);
  await load(p,'words/');assert.deepEqual(await noteList(p),['电脑修改']);
  await load(p);
  console.log('Private note merge, edit, delete, unsaved draft and offline recovery OK');

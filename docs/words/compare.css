@@ -120,6 +120,71 @@
 .note-item p {white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; margin-top: 3px; user-select: text}
 .study-side {display: flex; flex-direction: column; min-width: 0; gap: var(--space)}
 .note-list {max-height: 42dvh; overflow-y: auto}
+
+/* A small, frosted alert above the lesson, with the note kept as plain text. */
+body dialog.note-confirm {
+  width: min(358px, calc(100% - 32px)); max-height: calc(100dvh - 28px);
+  border: 1px solid #ffffffb8; border-radius: 32px; text-align: center;
+  background: #f5f6ff; overscroll-behavior: contain;
+  box-shadow: var(--glass-edge), 0 30px 80px -16px #11154559, 0 7px 22px #19224c1c;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  body dialog.note-confirm {
+    background: var(--shine), radial-gradient(95% 65% at 15% 0%, #fff8, transparent),
+      linear-gradient(145deg, #f7fbffca, #f2f5ff99 46%, #f9f5ffb3 82%, #fff9);
+    -webkit-backdrop-filter: blur(32px) saturate(165%); backdrop-filter: blur(32px) saturate(165%);
+  }
+}
+body dialog.note-confirm::backdrop {
+  background: #121b453d;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+/* Some WebKit builds skip backdrop filters in the top layer. Soften the page itself. */
+@supports (-webkit-backdrop-filter: blur(1px)) {
+  body:has(> .note-confirm[open]) > :is(header,main,.liquid-sky) {filter: blur(6px)}
+  body dialog.note-confirm::backdrop {-webkit-backdrop-filter: none; backdrop-filter: none}
+}
+.note-confirm form {padding: 24px 16px 16px}
+.note-confirm .note-symbol {
+  display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 12px;
+  border-radius: 50%; color: #ce2337; font-size: 19px;
+  background: radial-gradient(ellipse at 42% 0%, #fff, transparent 56%),
+    linear-gradient(145deg, #fff2f3df, #ffbabead 76%, #ffebf5e6);
+  box-shadow: var(--glass-edge), 0 5px 13px -5px #b71d3c4d;
+}
+.note-confirm h2 {font-size: 20px; line-height: 1.4; font-weight: 680}
+#note-preview {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  color: #333a5b; font-size: 15px; line-height: 1.55; margin: 7px 10px 21px;
+  overflow-wrap: anywhere; text-wrap: balance;
+}
+.note-confirm form > div {display: grid; grid-template-columns: 1fr 1fr; gap: 10px}
+.note-confirm button {
+  min-height: 46px; border-radius: 30px; font-size: 16px; font-weight: 600;
+  background: var(--control); box-shadow: var(--glass-edge), 0 2px 6px #22256814;
+}
+.note-confirm button[value="confirm"] {
+  color: white; background: linear-gradient(164deg, #ff6a6d, #e33243 37%, #d11e34 86%, #f04052);
+  box-shadow: var(--gel), 0 4px 12px -5px #bd153966;
+}
+.note-confirm button:focus-visible {outline: 2px solid #5942d6; outline-offset: 2px}
+@media (hover: hover) {
+  .note-confirm button:hover {filter: brightness(1.05)}
+}
+@media (max-height: 310px) {
+  .note-confirm .note-symbol {display: none}
+  .note-confirm form {padding-top: 16px}
+  #note-preview {margin-bottom: 12px; -webkit-line-clamp: 2}
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  body dialog.note-confirm, body dialog.note-confirm::backdrop {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  body:has(> .note-confirm[open]) > :is(header,main,.liquid-sky) {filter: none}
+  body dialog.note-confirm {background: white; border-color: #727997}
+  .note-confirm button {border: 1px solid currentColor}
+}
+
 .usage-guide {
   padding: clamp(14px,1.15vw,20px); font-size: 14px; line-height: 1.65;
   overflow-wrap: anywhere; scroll-margin-top: 68px; color: var(--ink);
