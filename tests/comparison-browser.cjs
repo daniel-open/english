@@ -26,6 +26,7 @@ async function check(p) {
         const names = new Set([word.w]);
         const html = renderComparison(card);
         if (!html.includes('lang="en-US">' + esc(word.w) + '</strong>')) fail('source');
+        if ((html.match(/class="contrast-lens"/g) || []).length !== 1) fail('comparison highlight');
         if ((html.match(/data-x="compare-open"/g) || []).length !== data.choices.length || /<a[\s>]/.test(html)) fail('internal links');
         const usage = usageNotes[word.w][card.p+' '+card.z];
         guide.innerHTML = usageGuide(card);
@@ -108,6 +109,37 @@ async function check(p) {
   const words = () => panel.locator('strong').allTextContents();
   const guide = p.locator('.study-side .notes-panel + .usage-guide');
   const phrases = () => guide.locator('.usage-pair dt').allTextContents();
+  const rows = panel.locator('.contrast-entry');
+  const positions = () => rows.evaluateAll(items => items.map(el => {
+    const r = el.getBoundingClientRect();
+    return [r.left, r.top, r.width, r.height];
+  }));
+  async function checkLens(index) {
+    await p.waitForFunction(i => {
+      const el = document.querySelectorAll('.contrast-entry')[i], lens = el.querySelector('.contrast-lens');
+      if (!lens || lens.getAnimations().length) return false;
+      const r = el.getBoundingClientRect(), l = lens.getBoundingClientRect();
+      return ['left','top','width','height'].every(key => Math.abs(r[key]-l[key]) < 1);
+    }, index);
+  }
+  await show('else');
+  await panel.scrollIntoViewIfNeeded();
+  await panel.locator('h2').hover();
+  await checkLens(0);
+  const initial = await positions(), saved = await p.evaluate(() => snapshot());
+  await panel.locator('.contrast-link').hover();
+  await p.waitForFunction(() => {
+    const y = document.querySelector('.contrast-lens').getBoundingClientRect().top;
+    const [first, second] = document.querySelectorAll('.contrast-entry');
+    return y > first.getBoundingClientRect().top && y < second.getBoundingClientRect().top;
+  });
+  await checkLens(1);
+  await rows.nth(1).locator('p').first().hover();
+  await checkLens(1);
+  await panel.locator('h2').hover();
+  await checkLens(0);
+  assert.deepEqual(await positions(), initial, 'the glass moves without shifting the entries');
+  assert.equal(await p.evaluate(() => snapshot()), saved);
   await show('reach');
   const open = name => panel.getByRole('button', {name:'查看 '+name+' 完整词卡',exact:true}).click();
   const goBack = () => p.locator('.comparison-back').click();
@@ -228,6 +260,12 @@ async function check(p) {
 
   await show('probably');
   assert.deepEqual(await words(), ['probably', 'maybe', 'likely', 'perhaps']);
+  await rows.nth(1).hover();
+  await rows.nth(3).hover();
+  await rows.nth(2).hover();
+  await checkLens(2);
+  await p.mouse.move(1,1);
+  await checkLens(0);
   const layout = () => p.evaluate(() =>
     ['.wordcard', '.eg', '.contrast-card', '.status', '.notes-panel', '.usage-guide', '.study-left .list'].map(selector => {
       const r = document.querySelector(selector).getBoundingClientRect();

@@ -73,6 +73,7 @@ function returnToComparison(first=false) {
 
 function contrastEntry(word, usage, phrase, sound, label, part, sense) {
   const name = '<strong lang="en-US">' + esc(word) + '</strong>';
+  const lens = part ? '' : '<span class="contrast-lens" aria-hidden="true"></span>';
   const badge = label ? '<span class="contrast-tag">' + label + '</span>' : '';
   const playerButton = sound
     ? '<button type="button" class="ic" ' + attr('contrast', sound.a) +
@@ -83,7 +84,39 @@ function contrastEntry(word, usage, phrase, sound, label, part, sense) {
     ? '<p class="contrast-phrase" lang="en-US">' + maskText('en', esc(phrase)) + '</p>'
     : '';
   return '<div class="contrast-entry"><div class="contrast-line"><div>' +
-    comparisonName(word, part, name, sense) + phonetic + badge + '</div>' + playerButton + '</div><p>' + esc(usage) + '</p>' + pattern + '</div>';
+    comparisonName(word, part, name, sense) + phonetic + badge + '</div>' + playerButton + '</div><p>' + esc(usage) + '</p>' + pattern + lens + '</div>';
+}
+
+// Move just the glass. Its own row sets the final bounds, even after text reflows.
+function moveContrastLens(row) {
+  const lens = row.parentElement.querySelector('.contrast-lens');
+  if (!lens || lens.parentElement === row) return;
+  const from = lens.getBoundingClientRect();
+  lens.getAnimations().forEach(animation => animation.cancel());
+  row.append(lens);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const to = lens.getBoundingClientRect();
+  lens.animate([
+    {transform:'translateY(' + (from.top - to.top) + 'px)', height:from.height + 'px'},
+    {transform:'translateY(0)', height:to.height + 'px'}
+  ], {duration:280, easing:'cubic-bezier(.2,.82,.22,1.04)'});
+}
+
+function trackContrast(event) {
+  if (event.pointerType === 'touch') return;
+  const row = event.target.closest('.contrast-entry');
+  if (!row) return;
+  const list = row.parentElement;
+  if (event.type === 'pointerout' || event.type === 'focusout') {
+    if (list.contains(event.relatedTarget)) return;
+    const active = event.type === 'pointerout' ? ':focus-visible' : '.contrast-entry:hover';
+    moveContrastLens(list.querySelector(active)?.closest('.contrast-entry') || list.firstElementChild);
+  } else if (event.type === 'pointerover' || event.target.matches(':focus-visible')) {
+    moveContrastLens(row);
+  }
+}
+for (const type of ['pointerover','pointerout','focusin','focusout']) {
+  document.addEventListener(type, trackContrast);
 }
 
 function comparisonSense(card) {
@@ -120,7 +153,7 @@ function renderComparison(current) {
   ).join('');
   return '<aside class="panel contrast-card" aria-label="词语辨析">' +
     '<div ' + maskAttrs('def') + '><h2>' + icon + title + '<span class="pos">' + esc(card.p) + '</span></h2>' +
-    contrastEntry(base, item.usage || card.z, item.phrase, sound, '') + rows + '</div>' +
+    '<div class="contrast-list">' + contrastEntry(base, item.usage || card.z, item.phrase, sound, '') + rows + '</div></div>' +
     '<button type="button" class="contrast-reveal" ' + attr('hide','def') +
     ' aria-label="显示词义和辨析">' + I('eye') + '查看辨析</button></aside>';
 }

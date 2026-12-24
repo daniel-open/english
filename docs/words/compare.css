@@ -13,9 +13,23 @@
 }
 .contrast-card h2 svg {color: var(--purple)}
 .contrast-card .pos {margin-left: auto; font: 650 13px var(--en)}
-.contrast-entry {padding: 14px 3px 15px}
-.contrast-entry + .contrast-entry {border-top: 1px solid var(--line)}
-.contrast-entry:last-child {padding-bottom: 1px}
+.contrast-list {isolation: isolate}
+.contrast-entry {position: relative; padding: 11px 13px 13px}
+.contrast-lens {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 16px;
+  background: linear-gradient(155deg,#ffffffad,#ffffff61);
+  box-shadow: var(--soft-edge);
+}
+.contrast-entry:not(:has(.contrast-lens)) + .contrast-entry:not(:has(.contrast-lens))::before {
+  content: "";
+  position: absolute;
+  inset: 0 13px auto;
+  border-top: 1px solid var(--line);
+}
 .contrast-entry p {font-size: 14px; line-height: 1.65; color: var(--text); margin-top: 2px}
 .contrast-line {display: flex; align-items: center; justify-content: space-between; gap: 5px; min-height: 32px}
 .contrast-line > div {display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; min-width: 0}
@@ -25,9 +39,7 @@
 .contrast-line .ic.playing {background: var(--purple); color: white}
 .contrast-tag {font-size: 11px; color: var(--amber); background: #fff3da; padding: 1px 5px; border-radius: 5px}
 .contrast-entry .contrast-phrase {font: 560 14px/1.45 var(--en); color: #007667; margin-top: 6px}
-.contrast-card h2 + .contrast-entry {background: #f5f3ff; border-radius: 13px; padding: 11px 13px 13px}
-.contrast-card h2 + .contrast-entry strong, .contrast-card h2 + .contrast-entry .contrast-phrase {color: var(--purple)}
-.contrast-card h2 + .contrast-entry + .contrast-entry {border-top: 0}
+.contrast-entry:first-child :is(strong,.contrast-phrase) {color: var(--purple)}
 .contrast-reveal {
   display: none;
   position: absolute;
