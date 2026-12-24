@@ -40,15 +40,15 @@
     ]
   ],
   "shell": {
-    "index.html": "482dc3856506c269b7e6a9ea2f24784f0ae937cde7e9fba89e6fa374c427e5af",
+    "index.html": "8a66517aae6bb9cdbc27d85058db14428794cedcce6ca2cc7f5e11cf8ccf6e57",
     "study.js": "6e6c7ed7e25d04e3cafa9e4c2907483d38f7a1eea7088c1a4155da1761687b4d",
-    "sync.css": "4342f82462f93b75dbf21ada7c44addfd7854755a1cc889b55685529cc658bcf",
-    "glass.css": "260d623166d3f21d025fb9fead37d38c2cf8bf337dbbb764734d907d9d2c2a01",
+    "sync.css": "6dda502c4ba9f1b248f8577a57642572154f20deb10e48ecccc7414d044599db",
+    "glass.css": "e7d81a0b0e719a944f1fa6a8854ffb7e20565dc44361844c7064a5ee76eb5a3c",
     "glass.js": "e5f5dc50f3da8551720bbee71c85db5666875de3b5d1f136ae77aa7eb61f1404",
     "icon.svg": "1eb8b43fb0d82a3dd7cf08aef341715dac4ff029fd6c4203395bf5db54fbb393",
     "sounds.svg": "36bd0484ec353f21f1fba210bf0564539638f22b388359ce360eb55af093cdcc",
     "words.svg": "590e28e8629fa88eb1a6b3f76231df8fe130096551856f95c275f0fe87fcbde1",
-    "kk/index.html": "50cc41ef90be7aa7d27cba4427c54469ce5e7c59cb5d5bd96174f2128cfd71fe"
+    "kk/index.html": "341573bc570df0e7bb753882afc351a8e31f4bfac7f82f8607c491201477e995"
   },
-  "version": "0e27584c03b811b4"
+  "version": "eff634573bb1f0b2"
 }
