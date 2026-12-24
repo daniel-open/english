@@ -44,7 +44,8 @@ def connect(text, kind):
         nonlocal text
         text = once(text, old, new)
 
-    replace('<body>', f'<body data-course="{kind}">')
+    if '<body>' in text:
+        replace('<body>', f'<body data-course="{kind}">')
     replace('</head>', '<meta name="referrer" content="no-referrer">\n<link rel="stylesheet" href="../sync.css"></head>')
     replace('<script>', '<script src="../study.js"></script>\n<script>')
     replace("document.addEventListener('keydown',e=>{", """document.addEventListener('keydown',e=>{
@@ -122,7 +123,7 @@ def remove_glass(text):
 def add_glass(text, embedded=False):
     """Use the same material and interaction code offline, with no network calls."""
     text = remove_glass(text)
-    text = re.sub(r'(<meta name="theme-color" content=")#[0-9a-fA-F]+', r'\1#dde9ff', text, count=1)
+    text = re.sub(r'(<meta name="theme-color" content=")#[0-9a-fA-F]+', r'\1#ffffff', text, count=1)
     if embedded:
         css = (DOCS / 'glass.css').read_text(encoding="utf-8")
         script = (DOCS / 'glass.js').read_text(encoding="utf-8")
@@ -208,10 +209,27 @@ function advanceRating(i,arr,to){
                     " case 'learned':scope='group';change('words','seen');break;\n case 'search':change('words');")
         text = once(text, ".status button,.sentence-rate,.eg button",
                     "header .learned,#tabs button,.status button,.sentence-rate,.eg button")
+    # Keep exported lessons on the same toolbar and inline definition layout as Pages.
+    if '<body>' in text:
+        text = once(text, '<body>', '<body data-course="words">')
+    text = text.replace('rx="12" fill="#6246df"', 'rx="11" fill="#111827"', 1)
+    if 'const inlineDef=' not in text:
+        text = once(text, 'function definitions(w,original,i){', 'function definitions(w,original,i,skipParts=false){')
+        text = once(text, 'return parts(w)+conjugations(w)', "return (skipParts?'':parts(w))+conjugations(w)")
+        text = once(text, 'const defs=definitions(w,W[i],i);',
+                    'const inlineDef=!w.senses||w.senses.length===1;\n const defs=definitions(w,W[i],i,inlineDef);')
+        text = once(text, "</strong></div>'+bird", "</strong>'+(inlineDef?parts(w):'')+'</div>'+bird")
+        text = once(text, "(w.list?' with-forms':'')", "(w.list?' with-forms':'')+(inlineDef?' inline-def':'')")
+    if 'quickLookup.mount(' not in text:
+        text = once(text, "function study(){\n nav();", "function study(){\n const previousFocus=document.activeElement;\n nav();")
+        text = once(text, "ratingControls.mount();", "ratingControls.mount();quickLookup.mount(previousFocus);")
+        text = once(text, "case 'search':change('words');$('#query').focus();break;",
+                    "case 'search':if(!quickLookup.focus()){change('words');$('#query').focus()}break;")
+        text = once(text, "header .learned,#tabs button", "header .learned,header [data-x=search],#tabs button")
     assets = ["", "<!-- word-comparison -->"]
     for file in ("compare.css", "contrasts.js", "sense-examples.js", "nuances.js", "usage-lessons.js",
                  "compare.js", "note-format.js", "annotations.js", "notes.js", "favorites.js",
-                 "ratings.css", "ratings.js"):
+                 "ratings.css", "ratings.js", "lookup.js"):
         style = file.endswith(".css")
         if embedded:
             tag = "style" if style else "script"

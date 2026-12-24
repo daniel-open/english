@@ -1,12 +1,12 @@
 {
-  "size": 228563728,
-  "sha256": "e6bbeb6028c16f6ae709f3b83d4bde80c2329b85ac19c9c221ee114e2b90b8d2",
+  "size": 228589992,
+  "sha256": "1330fd2b04699d51a7859bec031d859959f9d62d0afe94c948507db3475d61c1",
   "index": "audio-9a8d400a8aff2684.json",
   "blocks": [
     [
-      "22ea8498c89355a3193d229fb24567a2b81fc7658f9eb3b461207af89bf859d8",
-      2945888,
-      1058257
+      "d7b9de96df35b8213d85655700d230c73aaebc0f8b478627cab147fa40847be8",
+      2971880,
+      1062153
     ],
     [
       "bc7cbe4cc6cb8ee6cac7e2dcd36a0605bad17e077a4a01c84d4eb0194c0fe811",
@@ -279,9 +279,9 @@
       1051245
     ],
     [
-      "51aa69b017147384d922294795a3aa681f71e33ed58479e43d24f7e88893fbd2",
-      1393297,
-      423364
+      "22922830ecde95130ea96a62224e36659b4476c2e71a5fd8914aaf9244751bf8",
+      1393569,
+      423463
     ]
   ],
   "shell": {
@@ -293,9 +293,9 @@
     "icon.svg": "1eb8b43fb0d82a3dd7cf08aef341715dac4ff029fd6c4203395bf5db54fbb393",
     "sounds.svg": "36bd0484ec353f21f1fba210bf0564539638f22b388359ce360eb55af093cdcc",
     "words.svg": "590e28e8629fa88eb1a6b3f76231df8fe130096551856f95c275f0fe87fcbde1",
-    "words/index.html": "518e0cd943814e41ffbc811c57ac37929516a1e8711449dbc42ae3dd32fccb1b",
-    "words/compare.css": "d502400ac48ee7aa40c78a9112febcecc826c017c084961c1710994306ec9439",
-    "words/compare.js": "51f1887659cc2a4cb62685922462450166d49487b12b3634a4e618e95243f403",
+    "words/index.html": "cbac9568ab52a31af99ac6c9273deb9b295911894c98b0a53506b2587ae538e8",
+    "words/compare.css": "a7255bc3a6b39081b5cb5e6f2c1298b08fcda6f5e4feadf373a8f286b8f37da9",
+    "words/compare.js": "2f438fac0e5085a2bb2b09ac5a1dc16af488df534104935571e6c437fb07198b",
     "words/contrasts.js": "926614d9f8ec2c5de178b41e3f6a3323899204a46288abec0443be5e12b1d820",
     "words/nuances.js": "399b1728cc86b72b2ed5823c98ede543ecadbf51618ba227992a76ab65afa0df",
     "words/usage-lessons.js": "2784e970c2c517ec1037bc4d99bbff174f93841a2326ffdb86a927e048b552fd",
@@ -305,7 +305,8 @@
     "words/favorites.js": "6dad7eac6ef8d6a8c683bb93fabb5b1bea7d077f1ebf92802bbef572d10dff46",
     "words/ratings.css": "ce0e686cb7a9c879fbfe261563b10c9faae8ee0399ff2e71d2a04ac68a4df875",
     "words/ratings.js": "3aa8400d75148139ef61653c547867236085e6ea3f3e7723be922ceeb8bf9138",
+    "words/lookup.js": "d797f6ac1d4c3cc9d3baa7de7c929074d6b408317d940ae37ff1f8e8e59a3968",
     "words/sense-examples.js": "9d75cdf7a5966003e1b7e108e62b9e615cc60fbfea38ccbd0180440caac0ee92"
   },
-  "version": "b99dd039edd6e5bf"
+  "version": "280d1e7793495f09"
 }

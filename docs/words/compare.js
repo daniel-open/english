@@ -28,21 +28,24 @@ function comparisonName(word, part, name, sense) {
     ' data-choice="' + target.part + '" aria-label="查看 ' + esc(word) + ' 完整词卡">' + name + I('next') + '</button>';
 }
 
-function openComparison(i, part) {
-  if (!W[i] || state.at === i) return;
+function openComparison(i, part, search = '') {
+  if (!W[i] || (state.at === i && !search)) return;
   const origin = activeCard();
-  const target = part >= 0 ? {i, part, slot:-1} : null;
+  const target = search ? lookupForm(i, search) : part >= 0 ? {i, part, slot:-1} : null;
+  if (state.at === i && (target ? target.part === origin.choice && target.slot === origin.slot
+                               : !chosenUsage)) return;
   comparisonTrail.push({
     at:state.at, name:origin.w, chosenUsage, example, review, looking, view, historyOne,
-    y:Number(document.querySelector('.contrast-card')?.dataset.fromY ?? window.scrollY), dest:i,
+    y:search ? window.scrollY : Number(document.querySelector('.contrast-card')?.dataset.fromY ?? window.scrollY),
+    dest:i, fromSearch:!!search,
     usage:document.querySelector('.usage-picker [aria-pressed=true]')?.dataset.pair,
     open:[...document.querySelectorAll('.wordcard details')].map(el => el.open)
   });
   historyOne = null;
   looking = true;
   openWord(i, false, false, target);
-  const card = document.querySelector('.return-strip');
-  card.scrollIntoView({block:'start', behavior:'instant'});
+  if (!search) document.querySelector('.return-strip').scrollIntoView({block:'start', behavior:'instant'});
+  else window.scrollTo({top:0, behavior:'instant'});
   document.querySelector('.comparison-back').focus({preventScroll:true});
 }
 
@@ -67,7 +70,9 @@ function returnToComparison(first=false) {
   study();
   if (origin.usage) selectUsagePair(origin.usage);
   document.querySelectorAll('.wordcard details').forEach((el,i) => { el.open = !!origin.open[i]; });
-  document.querySelector('.contrast-link[data-v="' + origin.dest + '"]')?.focus({preventScroll:true});
+  const focus = document.querySelector(origin.fromSearch ? '.banner h2' : '.contrast-link[data-v="' + origin.dest + '"]');
+  if (origin.fromSearch) focus.tabIndex = -1;
+  focus?.focus({preventScroll:true});
   window.scrollTo({top:origin.y, behavior:'instant'});
 }
 

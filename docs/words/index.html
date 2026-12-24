@@ -256,18 +256,19 @@ dialog{background:white;color:var(--ink);border:1px solid var(--line);border-rad
 <link rel="icon" href="../icon.svg" type="image/svg+xml"><meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="../sync.css?v=6dda502c4ba9">
 <!-- word-comparison -->
-<link rel="stylesheet" href="compare.css?v=d502400ac48e">
+<link rel="stylesheet" href="compare.css?v=a7255bc3a6b3">
 <script src="contrasts.js?v=926614d9f8ec"></script>
 <script src="sense-examples.js?v=9d75cdf7a596"></script>
 <script src="nuances.js?v=399b1728cc86"></script>
 <script src="usage-lessons.js?v=2784e970c2c5"></script>
-<script src="compare.js?v=51f1887659cc"></script>
+<script src="compare.js?v=2f438fac0e50"></script>
 <script src="note-format.js?v=9c49132d852e"></script>
 <script src="annotations.js?v=2dee5290c85b"></script>
 <script src="notes.js?v=551c0ead72f3"></script>
 <script src="favorites.js?v=6dad7eac6ef8"></script>
 <link rel="stylesheet" href="ratings.css?v=ce0e686cb7a9">
 <script src="ratings.js?v=3aa8400d7514"></script>
+<script src="lookup.js?v=d797f6ac1d4c"></script>
 <!-- /word-comparison -->
 
 <!-- liquid-glass -->
@@ -788,6 +789,7 @@ function definitions(w,original,i,skipParts=false){
 }
 
 function study(){
+ const previousFocus=document.activeElement;
  nav();
  const i=state.at,g=group(i),arr=currentPack(),w=activeCard(),nr=arr.filter(x=>status(x)).length;
  const t=T[g],caption=review?'生词复习':g<57?t:t.split(' · ')[0]+' '+pad(g+1,3);
@@ -799,7 +801,7 @@ function study(){
  const card='<section class="studyright"><div class="panel wordcard'+(w.list?' with-forms':'')+(inlineDef?' inline-def':'')+'">'+hero+'<div class="content">'+defs+'<div class="status">'+ratingControls.buttons()+'</div></div></div><div class="actions">'+(review||looking?btn('study','接着学新词','book','','light'):'')+seqBtn('linked','单词 + 例句')+btn('quick','本组自测','test','','light')+'</div>'+next+'</section>';
  root.innerHTML=head(caption)+'<div class="mob mobilegroup">'+chooser(g)+switcher(g)+'</div>'+comparisonBackButton()+
   '<div class="cols"><div class="study-left">'+list+(window.renderComparison?.(w) || '')+'</div>'+card+'<div class="study-side">'+notebook.render(i)+usageGuide(w)+'</div></div>';
- fit();paintAudio();notebook.restore();ratingControls.mount();
+ fit();paintAudio();notebook.restore();ratingControls.mount();quickLookup.mount(previousFocus);
 }
 function fit(){let el=$('.banner h2');if(!el)return;let size=innerWidth<440?42:innerWidth<1050?49:60;el.style.fontSize=size+'px';el.style.whiteSpace='nowrap';while(el.scrollWidth>el.clientWidth+1&&size>15)el.style.fontSize=(--size)+'px';el.style.whiteSpace=''}
 window.addEventListener('resize',fit);
@@ -910,7 +912,7 @@ function act(x,v,button){
  case 'study':case 'review':case 'words':case 'test':scope='group';change(x);break;
  case 'close':stop();closeModal();break;
  case 'learned':scope='group';change('words','seen');break;
- case 'search':change('words');$('#query').focus();break;
+ case 'search':if(!quickLookup.focus()){change('words');$('#query').focus()}break;
  case 'settings':settings();break;
  case 'goal':state.goal=i;save();updateMetrics();settings();break;
  case 'backup':download(snapshot(),'美式英语'+W.length+'词-学习进度.json','application/json');break;
@@ -995,7 +997,7 @@ document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.isComposing)return;
  if(e.key==='Escape'){stop();if(modal.open)closeModal();else if(view==='study'&&comparisonTrail.length)returnToComparison();return}
  if(modal.open||e.target.matches('input,textarea,select'))return;let k=e.key;
- if((k===' '||k==='Enter')&&e.target.closest('header .learned,#tabs button,.status button,.sentence-rate,.eg button,.eg summary,.usage-guide button,.contrast-card button,.contrast-card a,.return-strip button,.side-links button,[data-x=star],.eye-btn,.veil,.verb-forms button,.usage'))return;
+ if((k===' '||k==='Enter')&&e.target.closest('header .learned,header [data-x=search],#tabs button,.status button,.sentence-rate,.eg button,.eg summary,.usage-guide button,.contrast-card button,.contrast-card a,.return-strip button,.side-links button,[data-x=star],.eye-btn,.veil,.verb-forms button,.usage'))return;
  if(k==='/'){e.preventDefault();act('search');return}
  if(view==='study'||review){
  let x=({' ':'word',ArrowLeft:'prev',ArrowRight:'next',Enter:'hide',w:'linked','1':'n','2':'m','3':'k'})[k];
