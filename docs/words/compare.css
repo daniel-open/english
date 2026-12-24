@@ -13,9 +13,9 @@
 }
 .contrast-card h2 svg {color: var(--purple)}
 .contrast-card .pos {margin-left: auto; font: 650 13px var(--en)}
-.contrast-list {isolation: isolate}
+.contrast-list, .wlist {isolation: isolate}
 .contrast-entry {position: relative; padding: 11px 13px 13px}
-.contrast-lens {
+.contrast-lens, .word-lens {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -23,6 +23,16 @@
   border-radius: 16px;
   background: linear-gradient(155deg,#ffffffad,#ffffff61);
   box-shadow: var(--soft-edge);
+}
+/* The word stays purple while its glass follows the pointer. */
+.wlist > .wr {position: relative}
+.study-left .wlist > .wr:is(.sel,:hover) {background: none; box-shadow: none; border-radius: 0}
+.wlist > .wr + .wr {border-top-color: #4c65ac20}
+.wlist > .wr:has(.word-lens), .wlist > .wr:has(.word-lens) + .wr {border-top-color: transparent}
+.word-lens {
+  top: -1px;
+  background: linear-gradient(135deg,#d2ccffba,#eae4ffcf 64%,#f8f6ffdc);
+  box-shadow: var(--soft-edge), 0 0 0 1px #7150e442;
 }
 .contrast-entry:not(:has(.contrast-lens)) + .contrast-entry:not(:has(.contrast-lens))::before {
   content: "";

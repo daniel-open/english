@@ -190,6 +190,11 @@ def add_comparisons(text, embedded=False):
 }
 function advanceRating(i,arr,to){
  if(to!==undefined){openWord(to,false,true);return}""")
+    if 'class="word-lens"' not in text:
+        # Every study render starts with one highlight on the current word.
+        word_button = '<button class="wbtn" '
+        text = once(text, word_button,
+                    """'+(x===i?'<span class="word-lens" aria-hidden="true"></span>':'')+'""" + word_button)
     assets = ["", "<!-- word-comparison -->"]
     for file in ("compare.css", "contrasts.js", "sense-examples.js", "nuances.js", "usage-lessons.js",
                  "compare.js", "note-format.js", "annotations.js", "notes.js", "favorites.js",

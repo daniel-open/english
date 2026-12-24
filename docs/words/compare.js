@@ -87,9 +87,10 @@ function contrastEntry(word, usage, phrase, sound, label, part, sense) {
     comparisonName(word, part, name, sense) + phonetic + badge + '</div>' + playerButton + '</div><p>' + esc(usage) + '</p>' + pattern + lens + '</div>';
 }
 
-// Move just the glass. Its own row sets the final bounds, even after text reflows.
-function moveContrastLens(row) {
-  const lens = row.parentElement.querySelector('.contrast-lens');
+// Both lists move just the glass, preserving the current word and the row layout.
+const lensRows = '.contrast-entry, .wlist > .wr';
+function moveListLens(row) {
+  const lens = row.parentElement.querySelector('.contrast-lens, .word-lens');
   if (!lens || lens.parentElement === row) return;
   const from = lens.getBoundingClientRect();
   lens.getAnimations().forEach(animation => animation.cancel());
@@ -102,21 +103,24 @@ function moveContrastLens(row) {
   ], {duration:280, easing:'cubic-bezier(.2,.82,.22,1.04)'});
 }
 
-function trackContrast(event) {
+function trackListLens(event) {
   if (event.pointerType === 'touch') return;
-  const row = event.target.closest('.contrast-entry');
+  const row = event.target.closest(lensRows);
   if (!row) return;
   const list = row.parentElement;
   if (event.type === 'pointerout' || event.type === 'focusout') {
     if (list.contains(event.relatedTarget)) return;
-    const active = event.type === 'pointerout' ? ':focus-visible' : '.contrast-entry:hover';
-    moveContrastLens(list.querySelector(active)?.closest('.contrast-entry') || list.firstElementChild);
+    const current = list.querySelector('.wr.sel');
+    const active = event.type === 'pointerout'
+      ? current || list.querySelector(':focus-visible')
+      : list.querySelector(':hover');
+    moveListLens(active?.closest(lensRows) || current || list.firstElementChild);
   } else if (event.type === 'pointerover' || event.target.matches(':focus-visible')) {
-    moveContrastLens(row);
+    moveListLens(row);
   }
 }
 for (const type of ['pointerover','pointerout','focusin','focusout']) {
-  document.addEventListener(type, trackContrast);
+  document.addEventListener(type, trackListLens);
 }
 
 function comparisonSense(card) {

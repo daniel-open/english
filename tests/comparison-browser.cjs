@@ -110,17 +110,17 @@ async function check(p) {
   const guide = p.locator('.study-side .notes-panel + .usage-guide');
   const phrases = () => guide.locator('.usage-pair dt').allTextContents();
   const rows = panel.locator('.contrast-entry');
-  const positions = () => rows.evaluateAll(items => items.map(el => {
+  const positions = (items = rows) => items.evaluateAll(items => items.map(el => {
     const r = el.getBoundingClientRect();
     return [r.left, r.top, r.width, r.height];
   }));
-  async function checkLens(index) {
-    await p.waitForFunction(i => {
-      const el = document.querySelectorAll('.contrast-entry')[i], lens = el.querySelector('.contrast-lens');
+  async function checkLens(index, entry = '.contrast-entry', glass = '.contrast-lens') {
+    await p.waitForFunction(([i, selector, frame]) => {
+      const el = document.querySelectorAll(selector)[i], lens = el.querySelector(frame);
       if (!lens || lens.getAnimations().length) return false;
       const r = el.getBoundingClientRect(), l = lens.getBoundingClientRect();
       return ['left','top','width','height'].every(key => Math.abs(r[key]-l[key]) < 1);
-    }, index);
+    }, [index, entry, glass]);
   }
   await show('else');
   await panel.scrollIntoViewIfNeeded();
@@ -359,6 +359,37 @@ async function check(p) {
   assert.match(await guide.innerText(), /sociable person/);
   await show('Monday');
   assert.match(await panel.locator('h2').textContent(), /易混词/);
+  await p.setViewportSize({width:1848,height:1050});
+  await p.mouse.move(1,1);
+  await show('social');
+  const groupRows = p.locator('.wlist .wr');
+  const wordLens = i => checkLens(i, '.wlist .wr', '.word-lens');
+  await groupRows.first().scrollIntoViewIfNeeded();
+  await wordLens(5);
+  const original = await positions(groupRows), beforeHover = await p.evaluate(() => snapshot());
+  await groupRows.nth(1).locator('.wbtn').hover();
+  await p.waitForFunction(([top, bottom]) => {
+    const y = document.querySelector('.word-lens').getBoundingClientRect().top;
+    return top < y && y < bottom;
+  }, [original[1][1], original[5][1]]);
+  await wordLens(1);
+  await groupRows.last().hover();
+  await groupRows.nth(3).locator('.ic').hover();
+  await wordLens(3);
+  assert.equal(await p.locator('.word-lens').count(), 1);
+  assert.equal(await title(), 'social');
+  assert.deepEqual(await positions(groupRows), original);
+  assert.equal(await p.evaluate(() => snapshot()), beforeHover);
+  await p.mouse.move(1,1);
+  await wordLens(5);
+  await groupRows.nth(4).locator('.wbtn').click();
+  assert.equal(await title(), 'reach');
+  await groupRows.nth(8).hover();
+  await wordLens(8);
+  await p.mouse.move(1,1);
+  await wordLens(4);
+  await p.locator('.list [data-x=ng]').click();
+  await wordLens(0);
   console.log('Senses, forms, masks, responsive layout, clip playback and progress OK');
 }
 
