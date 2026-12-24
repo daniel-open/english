@@ -580,8 +580,8 @@ body[data-course="words"] .wordcard .hero {
   color: var(--ink);
   border-radius: 0;
   box-shadow: none;
-  padding: 20px 28px 16px;
-  border-bottom: 1px solid var(--line);
+  padding: 20px 28px 10px;
+  border-bottom: 0;
   overflow: visible;
 }
 
@@ -599,7 +599,7 @@ body[data-course="words"] .wordcard .hero .bar {
 @media (min-width: 1150px) {
   body[data-course="words"] .wordcard .hero {
     position: relative;
-    padding: 24px 28px 16px;
+    padding: 24px 28px 12px;
   }
   body[data-course="words"] .wordcard .hero .bar {
     position: absolute;
@@ -627,7 +627,8 @@ body[data-course="words"] .wordcard .hero .banner > div {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 6px 14px;
+  gap: 8px 14px;
+  min-width: 0;
 }
 
 body[data-course="words"] .wordcard .hero .banner h2 {
@@ -638,11 +639,64 @@ body[data-course="words"] .wordcard .hero .banner h2 {
   letter-spacing: -0.035em;
   line-height: 1.08;
   margin: 0;
+  max-width: 100%;
 }
 
 body[data-course="words"] .wordcard .hero .banner strong {
   color: var(--sub);
   font: 400 18px/1.3 ui-monospace, "SF Mono", var(--sound);
+}
+
+/* Single-sense definition placed cleanly inline after headword + phonetic */
+body[data-course="words"] .wordcard .hero .banner .meaning {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-height: 28px;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: 2px;
+}
+
+body[data-course="words"] .wordcard .hero .banner .meaning .pos {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  font-weight: 620;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--pale);
+  color: var(--purple);
+}
+
+body[data-course="words"] .wordcard .hero .banner .meaning b {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #334155;
+  letter-spacing: 0;
+}
+
+body[data-course="words"] .wordcard .hero .banner .meaning > .eye-btn {
+  margin-left: 2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: #94a3b8;
+}
+
+body[data-course="words"] .wordcard .hero .banner .meaning > .eye-btn:hover {
+  background: #f1f5f9;
+  color: var(--ink);
+}
+
+body[data-course="words"] .wordcard .hero .banner .meaning > .eye-btn[aria-pressed="true"] {
+  background: var(--pale);
+  border-color: #bfdbfe;
+  color: var(--purple);
 }
 
 /* Crisp macOS audio player strip */
@@ -784,7 +838,17 @@ body .stage .loops.on {
    CONTENT, WORD LIST, EXAMPLES & CONTROLS
    ========================================================= */
 body[data-course="words"] .wordcard .content {
-  padding: 20px 28px 22px;
+  padding: 12px 28px 22px;
+}
+
+body[data-course="words"] .wordcard.inline-def .content {
+  padding-top: 6px;
+}
+
+body[data-course="words"] .wordcard.inline-def .content > .eg:first-child {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 10px;
 }
 
 body :is(.wr, .entry) {
@@ -1233,10 +1297,16 @@ body .deck.open {
     padding: 12px 10px 6px;
   }
   body[data-course="words"] .wordcard .hero {
-    padding: 14px 16px 12px;
+    padding: 14px 16px 10px;
+  }
+  body[data-course="words"] .wordcard .hero .banner .meaning {
+    margin-left: 0;
+  }
+  body[data-course="words"] .wordcard .hero .banner .meaning b {
+    font-size: 16.5px;
   }
   body[data-course="words"] .wordcard .content {
-    padding: 14px 16px 16px;
+    padding: 10px 16px 16px;
   }
   body :is(.night, .stage) {
     border-radius: 18px;

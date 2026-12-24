@@ -271,7 +271,7 @@ dialog{background:white;color:var(--ink);border:1px solid var(--line);border-rad
 <!-- /word-comparison -->
 
 <!-- liquid-glass -->
-<link rel="stylesheet" href="../glass.css?v=e7d81a0b0e71">
+<link rel="stylesheet" href="../glass.css?v=be99aab4f1ba">
 <script defer src="../glass.js?v=e5f5dc50f3da"></script>
 <!-- /liquid-glass -->
 </head>
@@ -779,12 +779,12 @@ function usedNote(w,original){
  if(original.w==='effect'||original.w==='bear'||original.w==='lay')return original.note||'';
  return w.choice===0?original.note||'':''
 }
-function definitions(w,original,i){
+function definitions(w,original,i,skipParts=false){
  const note=usedNote(w,original),others=(hom.get(w.k)||[]).filter(x=>x!==i);
  const alt=original.alt;
  const showAlt=alt&&w.w===original.w&&w.k===original.k&&(!w.senses?.some(s=>s[4]===alt[2])||w.w==='read');
  const alts=showAlt?'<div class="also">另一读法<button data-x="alt" data-aud="alt">'+I('sound')+'<i>['+alt[0]+']</i><span class="hint-slot">'+maskText('def',esc(alt[1]))+'</span></button></div>':'';
- return parts(w)+conjugations(w)+(note?'<p class="desc">'+hintText(note,w.e[example],w)+'</p>':'')+sentence(w,example)+alts+(others.length?'<div class="also">同音词'+others.map(x=>'<button '+attr('open',x)+'><b>'+W[x].w+'</b><span class="hint-slot">'+maskText('def',esc(W[x].z))+'</span>'+I('next')+'</button>').join('')+'</div>':'');
+ return (skipParts?'':parts(w))+conjugations(w)+(note?'<p class="desc">'+hintText(note,w.e[example],w)+'</p>':'')+sentence(w,example)+alts+(others.length?'<div class="also">同音词'+others.map(x=>'<button '+attr('open',x)+'><b>'+W[x].w+'</b><span class="hint-slot">'+maskText('def',esc(W[x].z))+'</span>'+I('next')+'</button>').join('')+'</div>':'');
 }
 
 function study(){
@@ -792,10 +792,11 @@ function study(){
  const i=state.at,g=group(i),arr=currentPack(),w=activeCard(),nr=arr.filter(x=>status(x)).length;
  const t=T[g],caption=review?'生词复习':g<57?t:t.split(' · ')[0]+' '+pad(g+1,3);
  let list='<aside class="panel list"><div class="bar">'+chooser(g)+switcher(g)+'</div>'+track(nr/arr.length)+'<div class="wlist">'+arr.map((x,j)=>'<div class="wr '+(x===i?'sel':'')+'">'+(x===i?'<span class="word-lens" aria-hidden="true"></span>':'')+'<button class="wbtn" '+attr('sel',x)+(x===i?' aria-current="true"':'')+'><span class="num">'+pad(j+1)+'</span>'+W[x].w+(marked(x)?I('star'):'')+'</button>'+dot(x)+'<button class="ic" data-aud="single'+x+'" '+attr('listen',x)+' aria-label="听 '+W[x].w+'">'+I('sound')+'</button></div>').join('')+'</div><div class="bar endbar"><span>'+(review?'本轮 '+arr.length+' 词':'本组已学 '+nr+' / '+arr.length)+'</span>'+seqBtn('series','连听本组','list','row link')+'</div></aside>';
- const defs=definitions(w,W[i],i);
+ const inlineDef=!w.senses||w.senses.length===1;
+ const defs=definitions(w,W[i],i,inlineDef);
  const next='<div class="bar foot"><div class="row">'+ic('prev','prev','上一个单词')+ic('next','next','下一个单词')+'<span class="desk"><kbd>空格</kbd> 听单词　<kbd>回车</kbd> 遮住 / 揭晓　<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 评分</span></div><div class="row">'+(historyOne?'<button class="row link" data-x="undo">'+I('undo')+'撤销</button>':'')+'<button class="link" data-x="settings">学习设置</button></div></div>';
- const hero='<div class="hero"><div class="bar">'+notebook.shortcuts()+'<div class="row">'+(status(i)?label[status(i)]:'')+star(i)+'</div></div><div class="banner"><div><h2 lang="en-US">'+w.w+'</h2><strong>['+w.k+']</strong></div>'+bird+'</div><div class="soundrow"><button class="mainPlay" aria-label="播放或停止单词" data-x="word" data-aud="word">'+I('play')+'</button><button class="speak" data-x="word" data-aud="word"><span id="listenLabel">美式发音</span>'+wave+'</button><select aria-label="单词语速" title="单词语速" id="speed">'+[.7,.85,1,1.15].map(x=>'<option value="'+x+'" '+(state.speed===x?'selected':'')+'>'+(x===1?'1.0':x)+'×</option>').join('')+'</select><button class="repeat '+(state.repeat===3?'on':'')+'" title="切换播放次数" data-x="repeat">'+I('loop')+state.repeat+' 次</button></div></div>';
- const card='<section class="studyright"><div class="panel wordcard'+(w.list?' with-forms':'')+'">'+hero+'<div class="content">'+defs+'<div class="status">'+ratingControls.buttons()+'</div></div></div><div class="actions">'+(review||looking?btn('study','接着学新词','book','','light'):'')+seqBtn('linked','单词 + 例句')+btn('quick','本组自测','test','','light')+'</div>'+next+'</section>';
+ const hero='<div class="hero"><div class="bar">'+notebook.shortcuts()+'<div class="row">'+(status(i)?label[status(i)]:'')+star(i)+'</div></div><div class="banner"><div><h2 lang="en-US">'+w.w+'</h2><strong>['+w.k+']</strong>'+(inlineDef?parts(w):'')+'</div>'+bird+'</div><div class="soundrow"><button class="mainPlay" aria-label="播放或停止单词" data-x="word" data-aud="word">'+I('play')+'</button><button class="speak" data-x="word" data-aud="word"><span id="listenLabel">美式发音</span>'+wave+'</button><select aria-label="单词语速" title="单词语速" id="speed">'+[.7,.85,1,1.15].map(x=>'<option value="'+x+'" '+(state.speed===x?'selected':'')+'>'+(x===1?'1.0':x)+'×</option>').join('')+'</select><button class="repeat '+(state.repeat===3?'on':'')+'" title="切换播放次数" data-x="repeat">'+I('loop')+state.repeat+' 次</button></div></div>';
+ const card='<section class="studyright"><div class="panel wordcard'+(w.list?' with-forms':'')+(inlineDef?' inline-def':'')+'">'+hero+'<div class="content">'+defs+'<div class="status">'+ratingControls.buttons()+'</div></div></div><div class="actions">'+(review||looking?btn('study','接着学新词','book','','light'):'')+seqBtn('linked','单词 + 例句')+btn('quick','本组自测','test','','light')+'</div>'+next+'</section>';
  root.innerHTML=head(caption)+'<div class="mob mobilegroup">'+chooser(g)+switcher(g)+'</div>'+comparisonBackButton()+
   '<div class="cols"><div class="study-left">'+list+(window.renderComparison?.(w) || '')+'</div>'+card+'<div class="study-side">'+notebook.render(i)+usageGuide(w)+'</div></div>';
  fit();paintAudio();notebook.restore();ratingControls.mount();
