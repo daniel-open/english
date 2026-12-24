@@ -256,12 +256,12 @@ dialog{background:white;color:var(--ink);border:1px solid var(--line);border-rad
 <link rel="icon" href="../icon.svg" type="image/svg+xml"><meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="../sync.css?v=4342f82462f9">
 <!-- word-comparison -->
-<link rel="stylesheet" href="compare.css?v=8634d165ff58">
+<link rel="stylesheet" href="compare.css?v=cb5f6aaa08df">
 <script src="contrasts.js?v=926614d9f8ec"></script>
 <script src="sense-examples.js?v=9d75cdf7a596"></script>
 <script src="nuances.js?v=399b1728cc86"></script>
 <script src="usage-lessons.js?v=2784e970c2c5"></script>
-<script src="compare.js?v=474f2ef97a24"></script>
+<script src="compare.js?v=51f1887659cc"></script>
 <script src="note-format.js?v=9c49132d852e"></script>
 <script src="annotations.js?v=2dee5290c85b"></script>
 <script src="notes.js?v=551c0ead72f3"></script>
@@ -271,8 +271,8 @@ dialog{background:white;color:var(--ink);border:1px solid var(--line);border-rad
 <!-- /word-comparison -->
 
 <!-- liquid-glass -->
-<link rel="stylesheet" href="../glass.css?v=6691d709d1e8">
-<script defer src="../glass.js?v=5d482ac368bc"></script>
+<link rel="stylesheet" href="../glass.css?v=260d623166d3">
+<script defer src="../glass.js?v=e5f5dc50f3da"></script>
 <!-- /liquid-glass -->
 </head>
 <body data-course="words">
@@ -284,7 +284,7 @@ dialog{background:white;color:var(--ink);border:1px solid var(--line);border-rad
 </a><button class="logo" data-x="study" aria-label="词汇"><svg width="37" height="37" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#6246df"/><path d="M8 17v6m6-11v16m6-21v26m6-21v16m6-11v6" stroke="white" fill="none" stroke-width="2.8" stroke-linecap="round"/></svg><span>词汇</span></button>
 </div>
 <div class="word-metrics">
- <span class="metric learned" role="img"><i data-i="cards"></i><b id="learned-count"></b><small>/ <b id="word-count"></b></small></span>
+ <button type="button" class="metric learned" data-x="learned"><i data-i="cards"></i><b id="learned-count"></b><small>/ <b id="word-count"></b></small></button>
  <span class="metric known" role="img"><i data-i="checked"></i><b id="known-count"></b></span>
  <span class="accent-mark" role="img" aria-label="美式发音 · KK 音标" title="美式发音 · KK 音标">
   <svg width="32" height="22" viewBox="0 0 36 24" fill="none" aria-hidden="true">
@@ -412,7 +412,7 @@ function updateMetrics(){
  $('#practice-goal').textContent=goal;
  $('.goal .ring').style.setProperty('--percent',Math.min(100,count*100/goal)+'%');
  for(const [selector,text] of [
-  ['.word-metrics .learned','已学 '+marks.length+' / '+W.length],
+  ['.word-metrics .learned','已学 '+marks.length+' / '+W.length+'，查看已学词表'],
   ['.word-metrics .known','认识 '+known+' 个词'],
   ['.vocab-end .goal','今天练习 '+count+' 个词，目标 '+goal+' 个。调整每日目标']
  ]){
@@ -432,7 +432,7 @@ function head(title,subtitle=''){
 }
 function closeModal(){if(modal.open)modal.close();modal.innerHTML=''}
 function pop(title,body){stop();modal.innerHTML='<div class="bar dtop"><h2 tabindex="-1" autofocus>'+title+'</h2>'+ic('n','close','关闭')+'</div><div class="dbody">'+body+'</div>';if(!modal.open)modal.showModal();modal.scrollTop=0}
-function change(v){comparisonTrail.length=0;chosenUsage=null;stop();closeModal();view=v;review=null;looking=false;state.at=bookmark;finish=null;q=null;pageAt=0;query='';filter='all';hidden=coverName(state);example=0;historyOne=null;window.scrollTo(0,0);draw()}
+function change(v,initialFilter='all'){comparisonTrail.length=0;chosenUsage=null;stop();closeModal();view=v;review=null;looking=false;state.at=bookmark;finish=null;q=null;pageAt=0;query='';filter=initialFilter;hidden=coverName(state);example=0;historyOne=null;window.scrollTo(0,0);draw()}
 function draw(){if(view==='study'||review)study();else{nav();if(view==='test')quiz();else library()}}
 function openWord(i,say=false,stay=false,usage=null){
  if(!W[i])return;stop();closeModal();finish=null;
@@ -908,6 +908,7 @@ function act(x,v,button){
  switch(x){
  case 'study':case 'review':case 'words':case 'test':scope='group';change(x);break;
  case 'close':stop();closeModal();break;
+ case 'learned':scope='group';change('words','seen');break;
  case 'search':change('words');$('#query').focus();break;
  case 'settings':settings();break;
  case 'goal':state.goal=i;save();updateMetrics();settings();break;
@@ -993,7 +994,7 @@ document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.isComposing)return;
  if(e.key==='Escape'){stop();if(modal.open)closeModal();else if(view==='study'&&comparisonTrail.length)returnToComparison();return}
  if(modal.open||e.target.matches('input,textarea,select'))return;let k=e.key;
- if((k===' '||k==='Enter')&&e.target.closest('.status button,.sentence-rate,.eg button,.eg summary,.usage-guide button,.contrast-card button,.contrast-card a,.return-strip button,.side-links button,[data-x=star],.eye-btn,.veil,.verb-forms button,.usage'))return;
+ if((k===' '||k==='Enter')&&e.target.closest('header .learned,#tabs button,.status button,.sentence-rate,.eg button,.eg summary,.usage-guide button,.contrast-card button,.contrast-card a,.return-strip button,.side-links button,[data-x=star],.eye-btn,.veil,.verb-forms button,.usage'))return;
  if(k==='/'){e.preventDefault();act('search');return}
  if(view==='study'||review){
  let x=({' ':'word',ArrowLeft:'prev',ArrowRight:'next',Enter:'hide',w:'linked','1':'n','2':'m','3':'k'})[k];

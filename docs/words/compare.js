@@ -87,36 +87,47 @@ function contrastEntry(word, usage, phrase, sound, label, part, sense) {
     comparisonName(word, part, name, sense) + phonetic + badge + '</div>' + playerButton + '</div><p>' + esc(usage) + '</p>' + pattern + lens + '</div>';
 }
 
-// Both lists move just the glass, preserving the current word and the row layout.
-const lensRows = '.contrast-entry, .wlist > .wr';
+// Move just the glass. The pressed button (or current word) stays selected.
+const lensLists = '.contrast-list, .wlist, .usages-list, .verb-forms';
+const lensRows = '.contrast-entry, .wlist > .wr, .usages-list > button, .verb-forms > button';
 function moveListLens(row) {
-  const lens = row.parentElement.querySelector('.contrast-lens, .word-lens');
+  const list = row.parentElement;
+  let lens = list.querySelector('.contrast-lens, .word-lens, .choice-lens');
+  if (!lens && row.matches('button')) {
+    lens = document.createElement('span');
+    lens.className = 'choice-lens';
+    lens.setAttribute('aria-hidden','true');
+    (list.querySelector('[aria-pressed=true]') || row).append(lens);
+  }
   if (!lens || lens.parentElement === row) return;
   const from = lens.getBoundingClientRect();
   lens.getAnimations().forEach(animation => animation.cancel());
   row.append(lens);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const to = lens.getBoundingClientRect();
+  // A wrapped row may change both position and size. Start at the current
+  // painted bounds even if the previous move has not finished yet.
   lens.animate([
-    {transform:'translateY(' + (from.top - to.top) + 'px)', height:from.height + 'px'},
-    {transform:'translateY(0)', height:to.height + 'px'}
+    {transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px)', width:from.width+'px', height:from.height+'px'},
+    {transform:'translate(0,0)', width:to.width+'px', height:to.height+'px'}
   ], {duration:280, easing:'cubic-bezier(.2,.82,.22,1.04)'});
 }
 
 function trackListLens(event) {
   if (event.pointerType === 'touch') return;
-  const row = event.target.closest(lensRows);
-  if (!row) return;
-  const list = row.parentElement;
+  const list = event.target.closest(lensLists);
+  if (!list) return;
   if (event.type === 'pointerout' || event.type === 'focusout') {
     if (list.contains(event.relatedTarget)) return;
-    const current = list.querySelector('.wr.sel');
-    const active = event.type === 'pointerout'
-      ? current || list.querySelector(':focus-visible')
-      : list.querySelector(':hover');
-    moveListLens(active?.closest(lensRows) || current || list.firstElementChild);
+    const current = list.querySelector(':scope > :is(.wr.sel,[aria-pressed=true],.contrast-entry:first-child)');
+    const target = event.type === 'pointerout'
+      ? current || list.querySelector(':focus-visible')?.closest(lensRows)
+      : list.querySelector(':scope > :hover') || current;
+    if (target) moveListLens(target);
+    else list.querySelector('.choice-lens')?.remove();
   } else if (event.type === 'pointerover' || event.target.matches(':focus-visible')) {
-    moveListLens(row);
+    const row = event.target.closest(lensRows);
+    if (row) moveListLens(row);
   }
 }
 for (const type of ['pointerover','pointerout','focusin','focusout']) {

@@ -282,8 +282,11 @@
     // segmented control's highlight, even when the lesson rebuilds its tabs.
     const nav = document.querySelector('header nav');
     if (nav) {
+      let hovered;
       function position() {
-        const tab = nav.querySelector('[aria-current="page"],[aria-current="true"]');
+        if (hovered?.parentElement !== nav) hovered = null;
+        const tab = hovered || nav.querySelector('button:focus-visible') ||
+          nav.querySelector('[aria-current="page"],[aria-current="true"]');
         if (!tab) return;
         const frame = nav.getBoundingClientRect(), r = tab.getBoundingClientRect();
         const extra = Math.min(9, Math.max(0, (parseFloat(getComputedStyle(nav).gap) || 0)/2-2));
@@ -291,6 +294,21 @@
         nav.style.setProperty('--tab-w', (r.width + extra*2)+'px');
         nav.classList.add('liquid-tabs');
       }
+      function reset() {
+        hovered = null;
+        position();
+      }
+      nav.addEventListener('pointerover',e=>{
+        const button = e.target.closest('button');
+        if (!button || e.pointerType === 'touch' || button === hovered) return;
+        hovered = button;
+        position();
+      });
+      nav.addEventListener('pointerleave',reset);
+      nav.addEventListener('pointercancel',reset);
+      nav.addEventListener('focusin',position);
+      nav.addEventListener('focusout',position);
+      window.addEventListener('blur',reset);
       new MutationObserver(position).observe(nav, {childList:true,subtree:true,attributes:true,attributeFilter:['aria-current']});
       new ResizeObserver(position).observe(nav);
       position();

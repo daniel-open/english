@@ -195,6 +195,19 @@ function advanceRating(i,arr,to){
         word_button = '<button class="wbtn" '
         text = once(text, word_button,
                     """'+(x===i?'<span class="word-lens" aria-hidden="true"></span>':'')+'""" + word_button)
+    if 'data-x="learned"' not in text:
+        # Enter the existing shelf with the filter already set, without first
+        # rendering all words or carrying over a previous search and page.
+        text = once(text, '<span class="metric learned" role="img">',
+                    '<button type="button" class="metric learned" data-x="learned">')
+        text = once(text, 'id="word-count"></b></small></span>', 'id="word-count"></b></small></button>')
+        text = once(text, "'已学 '+marks.length+' / '+W.length]", "'已学 '+marks.length+' / '+W.length+'，查看已学词表']")
+        text = once(text, 'function change(v){', "function change(v,initialFilter='all'){")
+        text = once(text, "query='';filter='all';hidden=", "query='';filter=initialFilter;hidden=")
+        text = once(text, " case 'search':change('words');",
+                    " case 'learned':scope='group';change('words','seen');break;\n case 'search':change('words');")
+        text = once(text, ".status button,.sentence-rate,.eg button",
+                    "header .learned,#tabs button,.status button,.sentence-rate,.eg button")
     assets = ["", "<!-- word-comparison -->"]
     for file in ("compare.css", "contrasts.js", "sense-examples.js", "nuances.js", "usage-lessons.js",
                  "compare.js", "note-format.js", "annotations.js", "notes.js", "favorites.js",

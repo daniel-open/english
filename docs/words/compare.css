@@ -1,3 +1,18 @@
+/* Keep the metric in its original slot, with a larger click target. */
+header .word-metrics .learned {
+  position:relative; isolation:isolate; border-radius:20px; min-height:32px;
+}
+header .word-metrics .learned::before {
+  content:""; position:absolute; inset:-2px -6px; z-index:-1; border-radius:inherit;
+  background:var(--control); box-shadow:var(--soft-edge); opacity:0;
+}
+header .word-metrics .learned:focus-visible::before {opacity:1}
+@media (hover:hover) {
+  header .word-metrics .learned:hover::before {opacity:1}
+}
+@media (prefers-reduced-motion:no-preference) {
+  header .word-metrics .learned::before {transition:opacity .18s}
+}
 .contrast-card {
   position: relative;
   min-width: 0;
@@ -33,6 +48,18 @@
   top: -1px;
   background: linear-gradient(135deg,#d2ccffba,#eae4ffcf 64%,#f8f6ffdc);
   box-shadow: var(--soft-edge), 0 0 0 1px #7150e442;
+}
+/* The glass travels above the base of each chip, below its label. */
+.usages-list, .verb-forms {isolation:isolate}
+.wordcard :is(.usages-list,.verb-forms) > button {position:relative}
+.wordcard :is(.usages-list,.verb-forms) > button > :not(.choice-lens) {position:relative; z-index:2}
+.wordcard :is(.usages-list,.verb-forms):has(.choice-lens) > button {
+  background:var(--control); box-shadow:var(--soft-edge); border-color:#ffffffa8;
+}
+.choice-lens {
+  position:absolute; pointer-events:none; inset:-1px; border-radius:inherit; z-index:1;
+  background:linear-gradient(135deg,#d2ccffbf,#eae4ffda 64%,#f8f6ffdf);
+  box-shadow:var(--glass-edge), 0 0 0 1px #7150e452, 0 3px 8px #48449c16;
 }
 .contrast-entry:not(:has(.contrast-lens)) + .contrast-entry:not(:has(.contrast-lens))::before {
   content: "";

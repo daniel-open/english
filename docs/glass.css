@@ -45,9 +45,9 @@ header nav.liquid-tabs::before {
   width:var(--tab-w); height:min(80%,42px); border-radius:100px;
   background:linear-gradient(148deg,#fff,#eeedff94 64%,#ffffffbd);
   box-shadow:var(--glass-edge),0 3px 11px #4c48841f,0 0 0 1px #7661f318;
-  transition:transform .42s cubic-bezier(.2,.8,.24,1.08),width .37s cubic-bezier(.2,.8,.24,1.08);
+  transition:transform .28s cubic-bezier(.2,.82,.22,1.04),width .28s cubic-bezier(.2,.82,.22,1.04);
 }
-header nav button[aria-current=page] {background:transparent}
+header nav button[aria-current=page],body header nav.liquid-tabs button:hover:not([aria-current]) {background:transparent}
 header .sync-pill, header .headBtn, header .help, .btn.light, .actions button.light, .rate-stepper, .pager .btn, .sync-dialog .sync-btn:not(.sync-primary,.sync-logout),.return-strip {
   background:var(--control); border-color:#ffffffcb; box-shadow:var(--soft-edge);
   border-radius:30px;
