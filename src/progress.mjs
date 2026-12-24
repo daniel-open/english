@@ -21,6 +21,9 @@ const settings = {
   }
 };
 const isItem = (key,id)=>key==='star'?index(id,catalog.words):key==='missed'?index(id,144):validKK(id);
+// Only explicitly rated meanings get a mark. Never infer that a legacy
+// whole-word rating covers every new definition.
+const validScores = s=>typeof s==='string' && /^[kmn-]{1,256}$/.test(s);
 const validMark = m=>m && ['k','m','n'].includes(m.s) && index(m.lv,7)
   && Number.isSafeInteger(m.d) && Number.isSafeInteger(m.due);
 // Notes use one cell per entry. Alphabetic keys and tuples also round-trip
@@ -59,6 +62,10 @@ export function unpack(course,cells) {
       continue;
     }
     const [field,i]=key.split('.');
+    if(course==='words' && field==='sense' && index(+i,catalog.words) && validScores(value)){
+      (snapshot.senses??={})[+i]=value;
+      continue;
+    }
     if(course==='words' && field==='h' && index(+i,catalog.words) && validMark(value)){
       const {s,d,lv,due}=value;
       snapshot.h[+i]={s,d,lv,due};
@@ -85,6 +92,9 @@ export function flatten(course,data) {
     for(const id of data[name])if(isItem(name,id))out[name+'.'+id]=true;
   }
   if(course==='words'){
+    for(const [key,scores] of Object.entries(data.senses||{})){
+      if(index(+key,catalog.words) && String(+key)===key && validScores(scores))out['sense.'+key]=scores;
+    }
     for(const [key,note] of Object.entries(data.notes||{})){
       if(isNote(key,note))out[key]=note;
     }

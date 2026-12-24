@@ -41,8 +41,8 @@ const notebook = (() => {
   function render(i){
     const entries=ownNotes(i);
     return '<aside class="panel notes-panel" aria-label="留言" tabindex="-1" data-word="'+i+'">'+
-      '<h2>'+I('chat')+'Comments<span class="note-word" lang="en-US">'+esc(W[i].w)+'</span><span class="pos">'+entries.length+'</span></h2>'+
-      (entries.length?'':'<div class="comment-hint">选中正文，点 '+annotations.icon+' 留言</div>')+
+      '<h2>'+I('chat')+'Comments<span class="note-word" lang="en-US">'+esc(W[i].w)+'</span><span class="pos">'+entries.length+'</span><button type="button" class="ic add-note" data-note="add" aria-label="写留言">+</button></h2>'+
+      (entries.length?'':'<button type="button" data-note="add" class="comment-hint">选中原文，或点这里写留言</button>')+
       '<ol class="note-list">'+entries.map(entry).join('')+'</ol></aside>';
   }
   function shortcuts(){
@@ -262,11 +262,13 @@ const notebook = (() => {
     const b=event.target.closest('button[data-note]');
     if(!b)return;
     const action=b.dataset.note, i=state.at;
+    if(action==='add'){compose();return}
     if(action==='preview'){preview(!editor().hidden);return}
     if(action==='cancel' || action==='close'){dismiss(action==='cancel');return}
     if(action==='write' || action==='compare' || action==='usage'){
-      const dest=document.querySelector(action==='write'?'.notes-panel':action==='compare'?'.contrast-card':'.usage-guide');
+      const dest=document.querySelector(action==='write'?'.notes-panel':action==='compare'?'.sense-compare,.contrast-card':'.sense-guide,.usage-guide');
       if(action==='compare' && dest)dest.dataset.fromY=window.scrollY;
+      const fold=dest?.closest('.sense-older');if(fold)fold.open=true;
       dest?.scrollIntoView({block:'start'});
       if(action==='write')dest?.focus({preventScroll:true});
       return;

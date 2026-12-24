@@ -24,7 +24,7 @@ for (const kind of ['kk','words']) {
   if (kind === 'words') {
     shell.push(...['compare.css','compare.js','contrasts.js','nuances.js','usage-lessons.js',
       'note-format.js','annotations.js','notes.js','favorites.js','ratings.css','ratings.js','lookup.js',
-      'sense-examples.js'].map(x => 'words/' + x));
+      'sense-examples.js','lexicon.js','senses.css','senses.js'].map(x => 'words/' + x));
   }
   manifest.shell = Object.fromEntries(shell.map(path => [path, digest(path)]));
   manifest.version = hash(JSON.stringify([manifest.sha256, manifest.shell])).slice(0,16);

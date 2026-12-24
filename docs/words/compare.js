@@ -31,11 +31,12 @@ function comparisonName(word, part, name, sense) {
 function openComparison(i, part, search = '') {
   if (!W[i] || (state.at === i && !search)) return;
   const origin = activeCard();
-  const target = search ? lookupForm(i, search) : part >= 0 ? {i, part, slot:-1} : null;
-  if (state.at === i && (target ? target.part === origin.choice && target.slot === origin.slot
+  const found = search && senseUI.match(i,search);
+  const target = found ? {i,part:found[3],slot:-1} : search ? lookupForm(i, search) : part >= 0 ? {i, part, slot:-1} : null;
+  if (!found && state.at === i && (target ? target.part === origin.choice && target.slot === origin.slot
                                : !chosenUsage)) return;
   comparisonTrail.push({
-    at:state.at, name:origin.w, chosenUsage, example, review, looking, view, historyOne,
+    at:state.at, name:origin.w, meaning:senseUI.capture(), chosenUsage, example, review, looking, view, historyOne,
     y:search ? window.scrollY : Number(document.querySelector('.contrast-card')?.dataset.fromY ?? window.scrollY),
     dest:i, fromSearch:!!search,
     usage:document.querySelector('.usage-picker [aria-pressed=true]')?.dataset.pair,
@@ -43,6 +44,7 @@ function openComparison(i, part, search = '') {
   });
   historyOne = null;
   looking = true;
+  senseUI.search(i,search);
   openWord(i, false, false, target);
   if (!search) document.querySelector('.return-strip').scrollIntoView({block:'start', behavior:'instant'});
   else window.scrollTo({top:0, behavior:'instant'});
@@ -67,6 +69,7 @@ function returnToComparison(first=false) {
   state.at = origin.at;
   ({chosenUsage, example, review, looking, view, historyOne} = origin);
   hidden = coverName(state);
+  senseUI.restore(origin.meaning);
   study();
   if (origin.usage) selectUsagePair(origin.usage);
   document.querySelectorAll('.wordcard details').forEach((el,i) => { el.open = !!origin.open[i]; });

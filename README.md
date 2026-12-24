@@ -56,6 +56,26 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 运行 `node tests/offline-browser.cjs`。测试通过本机临时 HTTP 服务下载两门课，核对完整 HTML 的摘要，关闭服务器后重新打开课程，验证播放、音频分段请求、笔记和掌握记录。安装 Playwright WebKit 后可用 `TEST_BROWSER=webkit node tests/offline-browser.cjs` 测试。
 
+### 学习模式与词典模式
+
+在词卡右上角切换模式，或按 `M`。在学习模式按左右方向键切换义项。评分后默认继续下一个词，点词卡下面的「评分后切换单词」可改成继续练未评的义项，或停在当前义项。词典模式下可展开跟读提示，点「练习」回到该义项。点「词形」或「词性」仍可查看原词卡资料。
+
+原来的单词表 `W`、例句表 `E` 和音频表 `B` 保留原编号。`docs/words/lexicon.js` 保存追加的例句、义项与录音包索引，`senses.js` 负责展示和跳转。旧留言仍引用原来的例句编号。编辑时应在各表末尾追加数据，保留已经用过的编号、原文和义项顺序。每词的义项评分按顺序存到 `sense.词条编号`，`k`、`m`、`n` 和 `-` 分别代表认识、模糊、不认识和未评。原来的整词评分与复习日程照常使用。
+
+释义以原词库和 [Princeton WordNet 3.0](https://wordnet.princeton.edu/) 中对应拼写的义项为基础，参考 [Chinese Open WordNet](https://bond-lab.github.io/cow/) 与 [HiTZ 的合成例句](https://huggingface.co/datasets/HiTZ/wordnet-synthetic-examples-definitions)。另补常用语法、短语和技术用法。补充数据含合成例句和机器辅助翻译。点击词卡下方「词典来源」可查版本、许可与使用限制。
+
+制作词汇版时使用带有补充录音的完整 HTML。只改页面代码后，可用以下命令同时生成网页版和更新后的独立文件。输出文件应另取文件名，验收后再替换本机旧版。
+
+```sh
+python3 tools/prepare.py --words /path/to/words.html --standalone /path/to/updated.html
+npm run build
+npm test
+node tests/senses-browser.cjs /path/to/updated.html
+node tests/offline-browser.cjs
+```
+
+启动上面的本机 HTTP 服务后，运行 `node tests/senses-browser.cjs http://127.0.0.1:8000/words/`，检查词义、旧版留言定位、新建留言、评分撤销、中文搜索、双模式发音和手机布局。测试使用独立访客配置。
+
 ### 词语辨析
 
 辨析栏从 `docs/words/contrasts.js` 读取当前词条的「词性 释义」。`usage` 解释用法差异，`related: true` 表示易混词，`phrase` 是搭配。每个对比词都要有站内词卡。跳转默认匹配当前词性，也可用 `part` 指定目标词性，用 `sense` 区分同一词性的不同用法。例句序号按释义顺序写入 `docs/words/sense-examples.js`，旧例句仍保留在词卡中。

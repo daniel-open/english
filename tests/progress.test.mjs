@@ -207,3 +207,22 @@ test('a guest with only notes must opt in before any account receives them',()=>
   assert.equal(next.guestInfo(),null);
   assert.deepEqual(next.current('words'),blank('words'));
 });
+test('ratings on new meanings coexist with previous review dates and annotated texts',()=>{
+  const id='note'+'a'.repeat(20);
+  const old={...words,at:770,notes:{[id]:[770,1789645000,'原来的留言',['en:8057:0',0,'The',0,-1]]}};
+  const existing=adopt('words',{},old,10);
+  assert.deepEqual(unpack('words',existing),old);
+  const after={...old,senses:{770:'--m--',3:'k-n'}};
+  const cells=edit('words',existing,flatten('words',old),after,20);
+  assert.deepEqual(Object.keys(cells).filter(k=>!(k in existing)).sort(),['sense.3','sense.770']);
+  assert.deepEqual(unpack('words',cells),after);
+  const other=edit('words',existing,flatten('words',old),{...old,star:[...old.star,17]},30);
+  const merged=unpack('words',combine(cells,other));
+  assert.deepEqual(merged.notes,old.notes);
+  assert.deepEqual(merged.h,old.h);
+  assert.deepEqual(merged.senses,after.senses);
+  assert.ok(merged.star.includes(17));
+  assert.deepEqual(unpack('words',edit('words',cells,flatten('words',after),old,40)),old);
+  assert.deepEqual(unpack('words',{'sense.0':[1,'x'],'sense.4354':[3,'mn']}),blank('words'));
+  assert.equal(unpack('kk',cells).senses,undefined);
+});

@@ -30,6 +30,18 @@ async function play(p,k) {
   await p.click(selector,{timeout:10000});
   await p.waitForFunction(()=>player.currentTime>0 && player.readyState>=2,null,{timeout:10000});
 }
+async function extended(p) {
+  const count=await p.evaluate(()=>{
+    stop();
+    const [item]=senseData.samples.filter(x=>x[2]>=B.length);
+    if(!item)throw Error('Missing extra recordings');
+    play([item[2]],'line'+item[2],1);
+    return senseData.packs.length;
+  });
+  await p.waitForFunction(()=>clipNow>=B.length && player.currentTime>0 && player.readyState>=2,null,{timeout:15000});
+  await p.evaluate(()=>stop());
+  console.log('Additional example plays offline.', count, 'packs');
+}
 (async()=>{
   let url=process.argv[2];
   if(!url){
@@ -93,6 +105,7 @@ async function play(p,k) {
       },kind);
       await play(p,kind);
       if(kind==='words'){
+        await extended(p);
         await compose(p);
         await p.fill('#note-editor','离线测试');
         await p.click('#note-form [type=submit]');
@@ -111,9 +124,10 @@ async function play(p,k) {
       const copy=files[kind]+'.html';
       fs.copyFileSync(files[kind],copy);
       try {
-        await file.goto(pathToFileURL(copy).href);
+        await file.goto(pathToFileURL(copy).href,{timeout:120000});
         assert.equal(await file.locator('[data-sync]').count(),0);
         await play(file,kind);
+        if(kind==='words')await extended(file);
         console.log(kind,'downloaded HTML opens and plays offline');
       } finally {await file.close();fs.unlinkSync(copy)}
     }

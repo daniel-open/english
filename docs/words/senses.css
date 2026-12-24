@@ -1,0 +1,209 @@
+/* Scoped to the word lesson. Keep the existing review, quiz and library. */
+html body[data-course=words]:has(.multi-card) {
+  --sense:#2960ff;--navy:#102143;--slate:#51658c;--pale:#f3f6fe;--sky:#e5ecff;
+  --ink:var(--navy);--sub:var(--slate);--brand:var(--sense);
+  background:radial-gradient(ellipse at 86% 22%,#ecefff,transparent 58%),linear-gradient(125deg,#ecf5ff 1%,#f7f9ff 43%,#f4f7fc 98%) fixed!important;
+}
+body[data-course=words] main:has(.multi-card){max-width:1700px;margin:auto;padding-block:18px 34px}
+body[data-course=words] main .cols:has(.multi-card) {align-items:start;gap:clamp(12px,1.38vw,22px)}
+body[data-course=words] main .cols:has(.multi-card) .panel{
+  background:rgba(255,255,255,.92);border:1px solid #d6e2fc;
+  box-shadow:0 6px 21px rgba(32,64,126,.035),0 1px 3px #344c9205;
+  border-radius:21px;color:var(--navy);
+}
+body[data-course=words] main .cols .multi-card{background:#fff;overflow:clip;container:lesson / inline-size}
+body[data-course=words] main .multi-card [hidden]{display:none!important}
+body[data-course=words] main .multi-card .hero{
+  position:relative;padding:26px 28px 17px;color:var(--navy);
+  background:linear-gradient(119deg,#f3f8ff 0%,#eff5ff 52%,#e9ecff 100%);
+  border-radius:0;border-bottom:1px solid #dfe9ff;isolation:isolate;
+}
+.multi-card svg.sense-wave{position:absolute;width:78%;height:100px;right:0;top:36px;color:#4078ff;opacity:.22;z-index:-1;pointer-events:none}
+body[data-course=words] main .multi-card .hero > .bar{position:absolute;inset:28px 28px auto auto;gap:12px;margin:0;z-index:2}
+body[data-course=words] main .multi-card .hero .banner {display:block;min-height:0;padding:0 225px 18px 0}
+body[data-course=words] main .multi-card .hero .banner>div{display:flex;flex-wrap:wrap;align-items:center;gap:9px 10px;max-width:100%}
+body[data-course=words] main .multi-card .hero .banner h2{flex:none;min-width:0;max-width:calc(100% - 51px);font-size:clamp(36px,7cqw,56px)!important;font-weight:745;letter-spacing:-.05em;line-height:1.04;color:#101f3e;overflow-wrap:anywhere;white-space:normal!important;margin:0}
+body[data-course=words] main .multi-card .hero .banner strong{display:block;color:#54678b;font-size:17px;font-weight:530;line-height:1.35}
+.multi-card .banner .heading-break{flex-basis:100%;height:0;margin:-3px 0}
+body[data-course=words] main .multi-card .hero .banner [data-x=star] {border-radius:50%;background:#ffffffb8;border:1px solid #d9e5ff;height:34px;width:34px;flex:none;color:#54678b;box-shadow:0 2px 6px #21367009}
+body[data-course=words] main .multi-card .hero .banner [data-x=star].starred {color:#eb9300;background:#fff9e9}
+.sense-pos,.sense-tag,.sense-head small,.sense-guide small{display:inline-flex;align-items:center;justify-content:center;line-height:1.25;color:#51658a;background:#edf2fc;font-size:11.5px;font-weight:550;padding:4px 7px;border-radius:6px;white-space:nowrap;letter-spacing:0}
+.banner .sense-pos,.sense-option[aria-pressed=true] .sense-tag,.dictionary-entry[aria-current=true] .sense-tag{color:#2c60d9;background:#dfeaff}
+.sense-tag.formal{color:#a95909;background:#fff1dc}
+.multi-card .form-link,.sense-tools button,.sense-head button,.sense-fold,.sense-pages button,.sense-tabs button,.sense-practice{color:var(--slate);font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:570;min-height:30px}
+.multi-card .form-link .s,.sense-fold .s,.sense-tools .s,.sense-head button .s,.sense-practice .s,.sense-extras summary .s {width:15px;height:15px}
+.multi-card [aria-expanded=true]:is(.form-link,.sense-fold,[data-sense=detail]) svg{transform:rotate(180deg)}
+.sense-modes{position:relative;display:flex;gap:2px;align-items:center;padding:4px;border-radius:15px;border:1px solid #cddbf8;background:#d8e2f9e6;box-shadow:inset 0 1px 4px #375c9f0c}
+.sense-modes button{padding:10px 12px;display:inline-flex;align-items:center;gap:6px;min-height:36px;line-height:1;font-size:13px;font-weight:610;color:#486080;transition:background .18s,color .18s,box-shadow .18s;border-radius:11px;white-space:nowrap}
+.sense-modes button .s{width:16px;height:16px}
+.sense-modes button[aria-pressed=true]{color:var(--sense);background:linear-gradient(125deg,#fff,#f8fbff);box-shadow:0 1px 3px #30416c1c,0 4px 10px #30416c0b}
+.sense-modes button:hover:not([aria-pressed=true]){background:#fff8}
+body[data-course=words] main .multi-card .hero .soundrow{background:none;border:none;padding:0;gap:12px}
+body[data-course=words] main .multi-card .hero .mainPlay{height:40px;width:40px;flex:none;background:linear-gradient(140deg,#548dff,#234dfc);box-shadow:0 5px 13px #264df333}
+body[data-course=words] main .multi-card .soundrow #listenLabel{position:absolute;clip-path:inset(100%)}
+body[data-course=words] main .multi-card .hero .speak {gap:0;flex:1}
+body[data-course=words] main .multi-card .hero .wave{height:32px;align-items:center;display:flex;gap:2px;width:100%}
+body[data-course=words] main .multi-card .hero .wave i{border-radius:6px;width:auto;flex:1;background:#82a8ff;max-width:4px}
+body[data-course=words] main .multi-card .hero .playing .wave i{background:var(--sense)}
+body[data-course=words] main .multi-card .hero .repeat,
+body[data-course=words] main .multi-card .hero #speed-trigger{background:#ffffffdb;box-shadow:0 2px 5px #2748930d;border-radius:19px;border:1px solid #dce5fc;color:#243859;font-size:13px}
+body[data-course=words] main .multi-card .content{display:flex;flex-direction:column;padding:17px 28px 22px;gap:14px}
+.sense-head,.sense-head>div,.sense-head h3,.sense-guide h3,.sense-compare h3,.sense-extras h3,.sense-compare h4,.sense-pages,.sense-tools,.dictionary-heading,.dictionary-heading button,.dictionary-content,.sense-compare h4 button,.detail-pair>p:first-child{display:flex;align-items:center;gap:8px}
+.sense-head,.sense-compare h4,.sense-tools,.detail-pair>p:first-child{justify-content:space-between}
+.sense-head>div{gap:4px;font-size:12px;color:var(--slate);font-variant-numeric:tabular-nums}
+.sense-head h3,.sense-guide h3,.sense-compare h3,.sense-extras h3{margin:0;color:var(--navy);font-size:15px;font-weight:680;line-height:1.4}
+.sense-head h3 .s,.sense-guide h3 .s,.sense-compare h3 .s,.sense-extras h3 .s{color:var(--sense);width:18px;height:18px}
+.sense-head small,.sense-guide small{padding:3px 6px}
+.sense-head .eye-btn{margin-right:7px;position:static}
+.sense-head .ic,.sense-head .eye-btn{width:28px;height:28px;color:var(--slate)}
+.sense-head [data-sense=step]:disabled{opacity:.25}
+.sense-head button:hover,.sense-tabs button:hover,.sense-fold:hover,.sense-pages button:hover,.sense-tools button:hover,.form-link:hover{color:var(--sense)}
+.sense-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:-5px 0 0}
+.sense-tabs button{font-size:12px;padding:5px 10px;background:#f4f7fc;border-radius:9px;border:1px solid transparent;line-height:1.3}
+.sense-tabs button[aria-pressed=true]{background:#e8efff;color:var(--sense);border-color:#d4deff}
+.sense-list{display:flex;flex-direction:column;gap:3px;margin:-4px 0;--stroke:#c0d3ff}
+.sense-option{position:relative;display:grid;grid-template-columns:29px minmax(0,1.1fr) 32px minmax(0,1.25fr) auto 16px;align-items:center;gap:8px;background:transparent;color:var(--navy);text-align:left;padding:9px 13px;min-height:44px;border-radius:13px;border:1px solid transparent;transition:background .17s,border .17s;font-size:14px;line-height:1.42;white-space:normal}
+.sense-option .sense-pos{justify-content:flex-start;background:none;padding:0;color:#6278a3}
+.sense-option .sense-title,.dictionary-heading .sense-title{font-size:14px;font-weight:620;overflow-wrap:anywhere;min-width:0;text-align:left;user-select:text;-webkit-user-select:text}
+.sense-serial {color:#788cb5;font-size:13px;font-weight:600;letter-spacing:.025em;font-variant-numeric:tabular-nums}
+.sense-phrase {font-size:13.5px;line-height:1.42;color:#526894;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:450}
+.sense-dot{margin:auto;box-sizing:border-box;width:10px;height:10px;border-radius:50%;border:1px solid #c4d2ec}
+.sense-dot[data-mark=n]{background:#d54c46;border-color:#d54c46}
+.sense-dot[data-mark=m]{background:#e29816;border-color:#e29816}
+.sense-dot[data-mark=k]{background:#00836f;border-color:#00836f}
+.sense-option[aria-pressed=true],.dictionary-entry[aria-current=true] {border-color:#bdd2ff;background:linear-gradient(115deg,#e9f1ff,#eff4ff)}
+.sense-option[aria-pressed=true] :is(.sense-title,.sense-serial,.sense-phrase),.dictionary-entry[aria-current=true] :is(.sense-title,.sense-serial){color:var(--sense)}
+.sense-option[aria-pressed=true] .sense-dot{box-shadow:0 0 0 3px #dce7ff;border:3px solid var(--sense);width:12px;height:12px}
+.sense-option:hover:not([aria-pressed=true]),.dictionary-entry:hover:not([aria-current=true]){background:#f5f8ff;border-color:#dce7ff}
+.sense-fold,.sense-pages{align-self:flex-start;gap:9px;padding-inline:12px;font-size:12px;color:#52678d;margin-top:-7px}
+.sense-pages button:disabled{opacity:.45}
+body[data-course=words] main .multi-card .content .eg{margin:0;background:#f5f8ff;border:1px solid #dee8ff;border-radius:18px;padding:16px 19px;box-shadow:none}
+body[data-course=words] main .multi-card .content .eg .sample{padding:0;border:none}
+body[data-course=words] main .multi-card .eg .eg-title{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#3e5889}
+body[data-course=words] main .multi-card .eg-title .s{width:16px;height:16px}
+body[data-course=words] main .multi-card .eg .quote strong{font-size:clamp(19px,3cqw,24px);color:var(--navy);font-weight:655;line-height:1.5}
+body[data-course=words] main .multi-card .eg .quote small{font-size:15px;color:#425985;line-height:1.5}
+body[data-course=words] main .multi-card .eg .quote mark,body main .multi-card .sense-dict mark{background:transparent;color:var(--sense)}
+body[data-course=words] main .multi-card .eg .scene{background:#ffffffc9;border:1px solid #e8eeff;border-radius:11px;min-width:0}
+body[data-course=words] main .multi-card .eg .scene-body{overflow-wrap:anywhere}
+body[data-course=words] main .multi-card .eg .coach{font-size:12px}
+body[data-course=words] main .multi-card .status{margin:1px 0 0}
+body[data-course=words] main .multi-card .status button{border-radius:13px;font-weight:600}
+body[data-course=words] main .multi-card .status button[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor}
+.sense-legacy summary{display:none}
+.sense-legacy{margin-top:-4px}
+.sense-examples .eg{margin-block:10px!important}
+.sense-tools{margin:4px 6px;color:var(--slate)}
+.sense-tools button{font-weight:450;color:#62749b}
+.sense-dict{display:flex;flex-direction:column;gap:3px}
+.dictionary-entry{border:1px solid transparent;scroll-margin-top:95px;line-height:1.45;border-radius:14px;padding:10px 14px;min-width:0}
+.dictionary-entry:not([aria-current=true])+.dictionary-entry:not([aria-current=true]){border-top:1px solid #e5ecfc}
+.dictionary-heading{gap:8px;align-items:flex-start}
+.dictionary-heading>button{gap:15px;flex-shrink:1;min-width:0;line-height:1.55;align-items:baseline;color:var(--navy)}
+.dictionary-heading .row{margin-left:auto;display:flex;flex:none;gap:3px;margin-block:-4px}
+.dictionary-heading .row button,.detail-pair button,.sense-extras .read-line{border:0;background:none;color:#536c9f;width:30px;height:30px;justify-content:center;align-items:center;display:inline-flex;border-radius:50%;padding:0;flex:none}
+.dictionary-heading .row .s,.detail-pair .s,.sense-extras .read-line .s{height:15px;width:15px}
+.dictionary-heading .row button:hover,.read-line.playing {background:#dbe7ff;color:var(--sense)}
+.dictionary-content {margin:3px 0 0 33px;justify-content:space-between}
+body[data-course=words] main .multi-card .sense-dict .quote {display:block;line-height:1.42;flex:1;min-width:0;overflow-wrap:anywhere;margin:0;padding:0;text-align:left}
+body[data-course=words] main .multi-card .sense-dict .quote strong{display:block;font-size:17px;color:#17294c;font-weight:625;margin:0;line-height:1.46}
+body[data-course=words] main .multi-card .sense-dict .quote small{display:block;font-size:13.5px;font-weight:440;margin-top:3px;color:#465c86}
+.sense-practice{background:#e7efff;color:var(--sense);border-radius:8px;display:flex;padding:5px 9px;min-height:26px;flex-shrink:0;align-self:flex-end}
+.dictionary-more{margin:10px 0 0 33px;font-size:13px;color:var(--slate);overflow-wrap:anywhere}
+.dictionary-more .scene{margin-top:7px}
+.sense-count{font-size:11px;color:var(--slate);font-weight:500;white-space:nowrap;margin-left:auto}
+.sense-guide,.sense-compare,.sense-extras{padding:20px;line-height:1.7;color:var(--slate);font-size:13.5px;overflow-wrap:anywhere}
+.sense-guide p,.sense-compare p,.sense-extras p{color:#465c86;margin:6px 0 10px}
+.sense-guide h4,.sense-compare h4{font-size:15px;line-height:1.5;margin:17px 0 7px}
+.sense-guide h3 small{margin-left:auto}
+.sense-compare h4{font-size:19px;margin-top:14px}
+.sense-compare h4:first-of-type{color:var(--sense)}
+.sense-compare h4 button{font-size:inherit;font-weight:inherit}
+.sense-compare h4 button .s{color:var(--sense);width:16px;height:16px}
+.detail-pair{background:#f4f7fd;border-radius:12px;padding:8px 12px;margin-top:11px}
+.detail-pair p{margin:3px 0;font-size:13px}
+.detail-pair p:first-child{color:#17284e;font-weight:610;font-size:14px;line-height:1.45}
+.sense-extras summary{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:14px;font-weight:610;cursor:pointer;line-height:1.55}
+.sense-extras summary small{font-size:12.5px;color:var(--slate);font-weight:430;grid-column:1}
+.sense-extras details{margin-top:13px;padding:0}
+.sense-extras details+details{padding-top:10px;border-top:1px solid #dfe9ff}
+.sense-older summary {font-size:12px;color:var(--slate);cursor:pointer;padding:0 6px}
+.sense-older[open] summary{margin-bottom:10px}
+body[data-course=words] main .notes-panel h2 .add-note{margin-left:auto;color:var(--sense);border:none;background:#eef3ff;border-radius:10px;width:32px;height:32px;font-size:22px}
+body[data-course=words] main .notes-panel .comment-hint{width:100%;text-align:left;display:flex;align-items:center;justify-content:flex-start;padding:12px;background:#f7f9ff;color:var(--slate);font-size:13px;font-weight:450;border-radius:10px;border:1px dashed #d6e2ff}
+.source-notice{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7;font-size:14px}
+@media(min-width:1150px){
+  body[data-course=words] main :is(.cols,.headline):has(.multi-card,.quick-lookup){grid-template-columns:minmax(0,19.5fr) minmax(0,54.5fr) minmax(0,23fr)}
+  body[data-course=words] main .cols:has(.multi-card) .list{padding:13px}
+  body[data-course=words] main .cols:has(.multi-card) .wr{min-height:42px}
+  body[data-course=words] main .cols:has(.multi-card) .wbtn{font-size:14.5px;min-height:43px;gap:8px;overflow-wrap:anywhere}
+}
+@container lesson (max-width:610px){
+  body[data-course=words] main .multi-card .hero{padding:16px 19px}
+  body[data-course=words] main .multi-card .hero>.bar{position:static;justify-content:space-between;flex-direction:row-reverse;margin:0 0 17px}
+  body[data-course=words] main .multi-card .hero .banner{padding:0 0 16px}
+  body[data-course=words] main .multi-card .content{padding:14px 18px}
+  .sense-option{grid-template-columns:22px minmax(0,1fr) auto auto 15px;gap:6px}
+  .sense-option .sense-phrase{display:none}
+}
+@container lesson (max-width:450px){
+  body[data-course=words] main .multi-card .hero{padding:14px 14px 12px}
+  body[data-course=words] main .multi-card .hero>.bar{align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .sense-modes{flex:auto;justify-content:stretch;max-width:100%}
+  .sense-modes button{justify-content:center;flex:1;font-size:12.5px;padding:9px 7px}
+  body[data-course=words] main .multi-card .hero .side-links{justify-content:space-evenly;flex:1}
+  body[data-course=words] main .multi-card .content{padding:10px 12px 15px;gap:11px}
+  body[data-course=words] main .multi-card .content .eg{padding:12px}
+  .sense-option {padding:9px 6px;min-height:46px}
+  .sense-head h3,.sense-option .sense-title{font-size:13.5px}
+  .sense-head>div{gap:2px}
+  .sense-head .eye-btn{margin-right:1px}
+  .dictionary-entry{padding:12px 7px}
+  .dictionary-heading{gap:6px}
+  .dictionary-heading>button{gap:6px}
+  .dictionary-heading .sense-pos,.sense-option .sense-pos{font-size:10px}
+  .dictionary-heading .sense-tag{display:none}
+  .dictionary-content,.dictionary-more{margin-left:0}
+  .dictionary-content{flex-wrap:wrap}
+  .dictionary-heading .row{gap:0}
+  .dictionary-heading .row button{width:28px}
+  body[data-course=words] main .multi-card .sense-dict .quote strong{font-size:16px}
+  .sense-practice{font-size:11px;padding:4px;gap:1px}
+}
+body[data-course=words] main .multi-card .hero .side-links button{white-space:nowrap;flex-shrink:0}
+body[data-course=words] main .multi-card .hero .side-links{flex-shrink:0}
+body[data-course=words] main .multi-card .hero .wave i{max-width:none}
+body[data-course=words] main .multi-card .banner .heading-break{margin:-6px 0}
+body[data-course=words] main .multi-card :is(.bar,.sense-head) .sentence-rate{font-size:12px;padding:0;gap:6px;border:none;margin:0}
+body[data-course=words] main .multi-card :is(.bar,.sense-head) .sentence-rate :is(label,.rate-preset){display:none}
+body[data-course=words] main .multi-card .sentence-rate .rate-stepper{min-height:30px}
+body[data-course=words] main .multi-card .sentence-rate .rate-stepper > button{width:26px;height:29px;min-height:29px;font-size:16px}
+body[data-course=words] main .multi-card .sentence-rate .rate-select select{height:29px;min-height:29px;width:62px;padding:0 15px 0 2px;font-size:12px}
+body[data-course=words] main .multi-card .sentence-rate .rate-select .s{right:1px;width:13px}
+@container lesson (max-width:530px){
+  body[data-course=words] main .multi-card .hero>.bar{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
+  body[data-course=words] main .multi-card .hero .side-links{order:2;justify-self:stretch;justify-content:space-evenly;margin:0;width:100%}
+  body[data-course=words] main .multi-card .hero .side-links:empty{display:none}
+  .sense-modes{justify-content:stretch;max-width:100%}
+  .sense-modes button{justify-content:center;flex:1}
+  body[data-course=words] main .multi-card .sentence-rate .rate-stepper > button{display:none}
+  body[data-course=words] main .multi-card .eg .sample .bar{flex-wrap:wrap;row-gap:6px}
+  body[data-course=words] main .multi-card .sense-head{flex-wrap:wrap;gap:6px}
+}
+.sense-divider{font-weight:620;font-size:13px;margin:12px 0 3px;padding:3px 8px;color:#51658c}
+.sense-dict .sense-divider:first-child{margin-top:0}
+@media(min-width:811px){
+  .sense-dict{max-height:max(440px,calc(100dvh - 426px));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#b9c9ed transparent;overscroll-behavior:contain;padding:2px 6px 2px 1px}
+  .sense-dict:has(.dictionary-entry:nth-of-type(5):last-of-type){max-height:none;overflow:visible}
+  .sense-dict .dictionary-entry{flex:none}
+}
+.with-lens{position:relative;isolation:isolate}
+.with-lens .sense-lens{pointer-events:none;position:absolute;inset:0 auto auto 0;border-radius:12px;background:linear-gradient(125deg,#fff,#f8fbff);box-shadow:0 1px 3px #30416c1c,0 4px 10px #30416c0b;z-index:-1}
+.sense-list.with-lens .sense-lens{border:1px solid #bdd2ff;background:linear-gradient(115deg,#e9f1ff,#eff4ff);box-shadow:inset 0 1px 1px #ffffff90}
+body[data-course=words] main .multi-card .with-lens>button:is([aria-pressed],:hover){background:transparent;box-shadow:none;border-color:transparent}
+@media(prefers-reduced-motion:no-preference){
+ .with-lens .sense-lens.ready{transition:transform .28s cubic-bezier(.21,.8,.25,1),height .23s,width .23s}
+}
+.sense-list .sense-option[aria-pressed=true] .sense-dot[data-mark=k]{background:#00836f}
+.sense-list .sense-option[aria-pressed=true] .sense-dot[data-mark=m]{background:#e29816}
+.sense-list .sense-option[aria-pressed=true] .sense-dot[data-mark=n]{background:#d54c46}

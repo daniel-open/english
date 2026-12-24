@@ -61,6 +61,7 @@ async function checkShortcuts(p){
 }
 
 async function checkParts(p){
+  await p.click('[data-sense=forms]');
   const part=n=>'.usages-list [data-v="'+n+'"]';
   const form=n=>'.verb-forms [data-v="'+n+'"]';
   const settled=selector=>p.waitForFunction(selector=>{

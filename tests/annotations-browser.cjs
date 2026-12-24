@@ -53,6 +53,7 @@ async function desktop(page){
   await save(page,'编辑后的旧笔记');
   assert.equal(await old.locator('[data-note=locate]').count(),0);
   assert.equal(await page.evaluate(id=>state.notes[id].length,legacy),3);
+  await page.click('[data-sense=forms]');
   for(const selector of [banner,'.banner strong','.usage [data-mask]','.contrast-link strong','.coach .g-join b','.coach .g-weak','.quote small [data-mask]','.scene-body p','.usage-guide .usage-en']){
     await drag(page,selector);
     assert.equal(await page.evaluate(()=>getSelection().toString().trim()),(await page.locator(selector).first().textContent()).trim(),selector);
@@ -112,6 +113,7 @@ async function desktop(page){
   await join.hover();await lines(page,1);
   const sources=()=>page.evaluate(()=>Array.from(CSS.highlights.get('comment-focus')||[],r=>r.toString()));
   assert.deepEqual(await sources(),['on‿our']);
+  if(!await page.locator('.sense-legacy[open]').count())await page.click('[data-sense=forms]');
   await page.click('[data-x=part][data-v="1"]');
   await join.hover();await lines(page,0);
   await join.locator('[data-note=locate]').click();
@@ -132,6 +134,7 @@ async function desktop(page){
   await page.locator('.note-confirm [value=confirm]').click();
   await edited.waitFor({state:'detached'});
   await page.locator('.coach .g-join').first().hover();await lines(page,0);
+  if(!await page.locator('.sense-legacy[open]').count())await page.click('[data-sense=forms]');
   await page.click('[data-x=part][data-v="1"]');
   await drag(page,'.verb-forms b');
   assert.equal(await page.evaluate(()=>getSelection().toString()),'staff');

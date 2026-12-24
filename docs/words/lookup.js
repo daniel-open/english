@@ -19,8 +19,8 @@ const quickLookup = (() => {
 
   function option(i, term, pos, total) {
     const word = W[i], target = lookupForm(i,term);
-    const sense = target && meanings[word.w][target.part];
-    const form = sense && forms[sense[5]]?.[target.slot];
+    const sense = (target && meanings[word.w][target.part]) || senseUI.match(i,term);
+    const form = target && sense && forms[sense[5]]?.[target.slot];
     const inflected = word.f?.includes(term) && term !== word.w.toLowerCase();
     const title = inflected ? '<mark>'+esc(term)+'</mark> <small>→ '+esc(word.w)+'</small>' : highlight(word.w,term);
     return '<div role="option" aria-selected="false" id="lookup-'+pos+'" data-pos="'+pos+

@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import mmap
 
 if __package__:
     from .offline import package
@@ -93,6 +94,8 @@ Study.listen('kk',p=>{
         replace("if(imported){state=loadProgress(imported);bookmark=state.at;imported=null;save();change('study');toast('进度已恢复')}", """if(imported){
   const next=loadProgress(imported);
   next.star=[...new Set([...state.star,...next.star])];
+  next.senses={...state.senses,...next.senses};
+  next.notes={...state.notes,...next.notes};
   for(const [id,mark] of Object.entries(state.h)){
    if(!next.h[id]||next.h[id].d<=mark.d)next.h[id]=mark
   }
@@ -229,7 +232,7 @@ function advanceRating(i,arr,to){
     assets = ["", "<!-- word-comparison -->"]
     for file in ("compare.css", "contrasts.js", "sense-examples.js", "nuances.js", "usage-lessons.js",
                  "compare.js", "note-format.js", "annotations.js", "notes.js", "favorites.js",
-                 "ratings.css", "ratings.js", "lookup.js"):
+                 "ratings.css", "ratings.js", "lookup.js", "lexicon.js", "senses.css", "senses.js"):
         style = file.endswith(".css")
         if embedded:
             tag = "style" if style else "script"
@@ -243,7 +246,24 @@ function advanceRating(i,arr,to){
     return once(text, "</head>", "\n".join(assets))
 
 
-def pack(text, kind):
+EXTRA = b'<script type="application/json" id="us-audio-'
+LEXICON = DOCS / "words" / "lexicon.js"
+
+
+def audio_tail(file, keys):
+    for number, key in enumerate(keys):
+        raw = file.readline()
+        if (not raw.startswith(EXTRA + str(number).encode() + b'">')
+                or sha256(raw).hexdigest() != key):
+            raise ValueError(f"Missing or damaged supplemental pack {number}")
+        yield raw
+    end = file.read()
+    if end.strip() != b"</body></html>":
+        raise ValueError("Unexpected content after supplemental packs")
+    yield end
+
+
+def pack(text, kind, tail=None, output=None):
     kk = kind == "kk"
     text = remove_glass(text)
     if not kk:
@@ -254,6 +274,10 @@ def pack(text, kind):
     copy = remove_glass(text[:begin] + "@@audio@@" + text[end:])
     if not kk:
         copy = remove_comparison_assets(copy)
+    if tail:
+        # The standalone lesson ends just before the first supplemental pack.
+        # The Pages copy loads these separately, so it only needs the footer.
+        copy += "</body></html>\n"
     files = {}
 
     def store(encoded):
@@ -307,6 +331,11 @@ def pack(text, kind):
         assert len(groups) == (len(words) + 9) // 10
         assert len({word["w"] for word in words}) == len(words)
         counts = {"words": len(words), "groups": len(groups), "examples": len(examples)}
+        lex = read_var(LEXICON.read_text(), "senseData")[0]
+        if len(lex["rows"]) != len(words) or lex["first"] != len(examples) or lex["base"] != len(clips):
+            raise ValueError("The supplemental dictionary requires the original course IDs")
+        counts["examples"] += len(lex["samples"])
+        counts["definitions"] = sum(map(len, lex["rows"]))
         assert len(examples) == len(read_var(copy, "soundMap")[0]) == len(read_var(copy, "scenes")[0])
         assert all(0 <= w["a"] < len(clips) and all(0 <= i < len(examples) for i in w["e"]) for w in words)
         assert all(0 <= e[2] < len(clips) for e in examples)
@@ -335,7 +364,14 @@ def pack(text, kind):
             "// Generated with the word lesson by tools/prepare.py\n"
             f"export const catalog = {json.dumps(counts)};\n", encoding="utf-8"
         )
-    package(text, kind, clips, directory)
+    def extras():
+        for raw in tail:
+            if output:
+                output.write(raw)
+            yield raw
+    if output:
+        output.write(text.encode())
+    package(text, kind, clips, directory, extras() if tail else None)
     print(kind, len(clips), "references,", len(files), "audio files,", len(copy.encode()), "HTML bytes")
 
 
@@ -343,9 +379,25 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kk", type=Path)
     parser.add_argument("--words", type=Path)
+    parser.add_argument("--standalone", type=Path, help="Also write updated standalone words HTML to a different file")
     args = parser.parse_args()
     if not (args.kk or args.words):
         parser.error("Provide --kk and/or --words")
-    for kind, source in vars(args).items():
-        if source:
-            pack(source.read_text(encoding="utf-8"), kind)
+    if args.kk:
+        pack(args.kk.read_text(encoding="utf-8"), "kk")
+    if args.words:
+        if args.standalone and args.standalone.resolve() == args.words.resolve():
+            parser.error("Choose a separate output file")
+        with args.words.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as mapped:
+            start = mapped.find(EXTRA)
+            if start < 0:
+                raise ValueError("Use the updated multi-sense edition of the standalone lesson.")
+            body = mapped[:start].decode()
+            mapped.seek(start)
+            keys = read_var(LEXICON.read_text(), "senseData")[0]["packs"]
+            tail = audio_tail(mapped, keys)
+            if args.standalone:
+                with args.standalone.open("wb") as out:
+                    pack(body, "words", tail, out)
+            else:
+                pack(body, "words", tail)

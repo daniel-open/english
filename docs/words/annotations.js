@@ -45,6 +45,9 @@ const annotations = (() => {
       register(sample,'.more-notes p','detail'+id);
       register(sample,'.scene-body :is(p,summary)','scene'+id);
     }
+    for(const el of card.querySelectorAll('[data-lexeme]')){
+      register(el,'.sense-title','sense:'+el.dataset.lexeme);
+    }
     register(document,'.contrast-entry :is(strong,small,p)','contrast');
     register(document,'.usage-guide :is(h4,dt,dd > span,.usage-context,.usage-en,.usage-zh,.usage-tip,.usage-takeaway)','usage');
   }
@@ -255,13 +258,14 @@ const annotations = (() => {
     const [key,,,part,slot]=source;
     const [type,idx]=key.split(':');
     let found=resolve(source);
-    if(!found){
+    if(!found||found.el.closest('.dictionary-more[hidden]')){
       const rows=meanings[W[state.at].w];
       if(rows && (!rows[part] || (slot>=0 && !forms[rows[part][5]]?.[slot])))return toast('这条留言的原文已变动。');
       if(['coach','detail'].includes(type) && state.guides===false)return toast('请先打开例句的「标记」。');
       stop();
       chosenUsage=rows?{i:state.at,part,slot}:null;
       example=['en','zh','coach','detail','scene','sense'].includes(type)?Math.max(0,activeCard().e.indexOf(+idx)):0;
+      senseUI.locate(key,part,slot);
       study();
       found=resolve(source);
     }

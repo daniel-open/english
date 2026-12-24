@@ -40,15 +40,15 @@
     ]
   ],
   "shell": {
-    "index.html": "c26ad9d3f910e4f6a6941f3dcfff05714ccd831ced959ef8a6465621c6be9dce",
-    "study.js": "6e6c7ed7e25d04e3cafa9e4c2907483d38f7a1eea7088c1a4155da1761687b4d",
+    "index.html": "6d4eefb502f3d287db6f973ee3f15db203ae83644823ae6a2905af46d67c942f",
+    "study.js": "d2b372bc2f1a43d028ba64227ae467ab7e671a690dcad82e19edc516a84c1218",
     "sync.css": "6dda502c4ba9f1b248f8577a57642572154f20deb10e48ecccc7414d044599db",
     "glass.css": "be99aab4f1baddf18e40ac74575cf11d2b12bc9e5446e2c0d0b554553c08e0fa",
     "glass.js": "e5f5dc50f3da8551720bbee71c85db5666875de3b5d1f136ae77aa7eb61f1404",
     "icon.svg": "1eb8b43fb0d82a3dd7cf08aef341715dac4ff029fd6c4203395bf5db54fbb393",
     "sounds.svg": "36bd0484ec353f21f1fba210bf0564539638f22b388359ce360eb55af093cdcc",
     "words.svg": "590e28e8629fa88eb1a6b3f76231df8fe130096551856f95c275f0fe87fcbde1",
-    "kk/index.html": "b00b8e07f7f395736ceb4deda96a89a37779572e9e052dec0d0d137f84583fb5"
+    "kk/index.html": "8e16bd94546921b3a295666e7f30f0abf9a29cb7e63eafc11a5fdae08ddfd619"
   },
-  "version": "1a766ca545d46ba6"
+  "version": "4562ea34cc63f55c"
 }

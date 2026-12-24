@@ -4,7 +4,16 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'../docs');
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const host='http://127.0.0.1:63677/english/';
+// Some Chromium versions follow a 302 outside the original intercepted
+// request. Serve the same local fixture at that callback as well.
+const {createServer}=require('node:http');
+const {readFileSync}=require('node:fs');
+const callback=createServer((req,res)=>{
+ if(req.method!=='GET'||!/^\/english\/\?code=mock[01]$/.test(req.url))return res.writeHead(404).end();
+ res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+ res.end(readFileSync(path.join(root,'index.html')));
+});
+let host;
 const cloud='https://zfqfzudwssdpuahmwuas.supabase.co';
 const rows={},errors=[],events=[];
 const accounts=['00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002'];
@@ -87,6 +96,8 @@ async function sign(p,who){
  assert.ok(await p.evaluate(()=>!localStorage.getItem('english.v2.auth').includes('provider_token')&&!Object.keys(localStorage).some(k=>k.endsWith('-code-verifier'))));
 }
 (async()=>{
+ await new Promise((ok,fail)=>callback.once('error',fail).listen(0,'127.0.0.1',ok));
+ host='http://127.0.0.1:'+callback.address().port+'/english/';
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
  try{
  const a=await device(browser,1300),b=await device(browser,390);const p=a.p,m=b.p;
@@ -111,8 +122,10 @@ async function sign(p,who){
  assert.deepEqual(await get(m,'words'),oldW);assert.deepEqual(await get(m,'kk'),oldKK);
  await m.click('[data-x=rate][data-v=k]');await sync(m);
  assert.equal(rows[accounts[0]].words.version,2);
+ assert.equal(rows[accounts[0]].words.payload['sense.11'][1][0],'k');
  await p.click(css);await act(p,'立即同步');await sync(p);await p.click('.sync-close');
  assert.deepEqual(await summary(p),['2','2']);
+ assert.equal((await get(p,'words')).senses[11][0],'k');
  console.log('mobile reads .65×, updates word, desktop pulls OK');
  await load(p,'kk/');await p.click('button.tile[data-val="14"]');await p.click('#deck [data-do=know]');await sync(p);
  await load(m,'kk/');assert.ok((await get(m,'kk')).known.includes('14'));
@@ -170,6 +183,9 @@ async function sign(p,who){
  await addNote(p,'仅第二个账号');await sync(p);
  await p.click('[data-x=rate][data-v=n]');await sync(p);
  assert.equal(rows[accounts[1]].words.payload['h.0'][1].s,'n');
+ assert.equal(rows[accounts[1]].words.payload['sense.0'][1][0],'n');
+ assert.equal(rows[accounts[1]].words.payload['sense.11'],undefined);
+ assert.equal(rows[accounts[0]].words.payload['sense.0'],undefined);
  assert.equal(rows[accounts[0]].words.payload['h.0'],undefined);
  console.log('account switch/logout in two tabs OK');
  await load(p,'words/#progress');assert.ok(await p.isVisible('#modal'));
@@ -201,4 +217,4 @@ async function sign(p,who){
  assert.deepEqual(errors,[]);
  console.log('Expanded vocabulary and legacy marks synchronized without crossing accounts');
  }finally{await browser.close()}
-})().catch(err=>{console.error(err.stack?.slice(0,800),'errors',errors.slice(0,4));process.exitCode=1});
+})().catch(err=>{console.error(err.stack?.slice(0,800),'errors',errors.slice(0,4));process.exitCode=1}).finally(()=>callback.close());
