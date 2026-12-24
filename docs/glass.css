@@ -165,7 +165,7 @@ body :is(.mainPlay,.stage .play,.night .bigListen,.quizhero button) {
   border:none; color:#2c1e57;
   box-shadow:inset 0 2px 2px #fffac9,inset 1px -2px 3px #ffde8e,0 4px 9px #1b064b30,0 0 0 4px #ffffff16;
 }
-body :is(.hero .ic,.hero select,.hero .repeat,.stage .rate,.stage .loops,.stage .iconbtn,.side-links button[data-note],.night .iconbtn) {
+body :is(.hero .ic,.hero select,.hero .glass-trigger,.hero .repeat,.stage .rate,.stage .loops,.stage .iconbtn,.side-links button[data-note],.night .iconbtn) {
   background:linear-gradient(149deg,#ffffff36,#ffffff0a 78%),#24195c30; color:white;
   border-color:#ffffff54; box-shadow:inset 0 1px 1px #ffffff59,inset 0 -1px 1px #ffffff20,0 2px 8px #130a521a;
   border-radius:32px;
@@ -307,6 +307,122 @@ body .deck.open {border-radius:27px 27px 0 0; background-color:#f2f7ffcc}
   }
   body :is(.hero,.stage,.night,.quizhero) {--glow:#3a3585;--far:#372977}
   body .mini {background:#302668}
+}
+
+/* Lesson pickers. Keep the same compact footprint in the playback bars. */
+.glass-pick {display:inline-flex; position:relative; min-width:0; flex:none}
+.glass-pick > select[aria-hidden] {
+  position:absolute; inset:0; width:100%; height:100%; opacity:0;
+  pointer-events:none; margin:0; padding:0;
+}
+body .glass-pick .glass-trigger {
+  display:block; position:relative; min-width:0; width:100%; height:auto; min-height:32px;
+  padding:4px 26px 4px 11px; border-radius:24px;
+  font-size:13px; font-weight:600; line-height:1.35;
+  font-variant-numeric:tabular-nums; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;
+}
+.glass-trigger::after {
+  content:""; position:absolute; right:12px; top:50%; width:6px; height:6px;
+  border:solid currentColor; border-width:0 1.7px 1.7px 0;
+  transform:translateY(-70%) rotate(45deg);
+}
+.glass-trigger[aria-expanded=true]::after {transform:translateY(-22%) rotate(225deg)}
+.glass-trigger:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+:is(.rate,.chooseRef,.rate-select) > .glass-pick + svg {display:none}
+body .hero .glass-pick .glass-trigger {border:1px solid #ffffff54; min-width:76px; min-height:36px}
+body .rate-select .glass-pick .glass-trigger {width:75px; min-height:30px; font:650 14px/1 var(--en); padding:0 20px 0 4px}
+.rate-select .glass-trigger::after {right:7px}
+.usage-guide .glass-pick {margin-left:auto}
+.usage-guide .glass-pick .glass-trigger {background:var(--control),#65d6c964; color:#005c56; box-shadow:var(--soft-edge)}
+.chooseRef .glass-pick .glass-trigger {
+  text-align:left; background:var(--control); box-shadow:var(--soft-edge); color:var(--ink); min-height:40px;
+}
+body .glass-pick[data-kind=grange] .glass-trigger,
+body .row .ic:is([data-x=gprev],[data-x=gnext],[data-x=pg],[data-x=ng]) {
+  background:var(--control),#e3e7ff45; box-shadow:var(--glass-edge),0 2px 6px #31337d19,0 0 0 1px #776bc11a;
+  border:1px solid #ffffffc7; color:var(--purple); border-radius:24px;
+}
+body .dbody .bar .ic:is([data-x=gprev],[data-x=gnext]) {width:39px; height:39px}
+body .glass-pick[data-kind=grange] .glass-trigger {
+  font-size:14px; font-weight:650; min-height:39px; padding:6px 36px 6px 16px;
+}
+.glass-pick[data-kind=grange] .glass-trigger::after {right:16px; width:7px;height:7px}
+body .glass-pick[data-kind=grange] .glass-trigger[aria-expanded=true] {
+  background:linear-gradient(150deg,#ffffffb8,#c5beff88),#e8e7ff7d;
+  box-shadow:var(--glass-edge),0 0 0 1px #7656fa42,0 4px 12px #5426e217;
+}
+@media (hover:hover) {
+  body .row .ic:is([data-x=gprev],[data-x=gnext],[data-x=pg],[data-x=ng]):enabled:hover,
+  body .glass-pick[data-kind=grange] .glass-trigger:hover {background-color:#b4a8ff91; color:#3922b2}
+  .glass-trigger:hover {filter:brightness(1.05)}
+}
+@media (max-width:810px) {
+  body .rate-select .glass-pick .glass-trigger {min-height:32px}
+  body .hero .glass-pick .glass-trigger {min-height:34px}
+}
+@media (max-width:390px) {
+  body .rate-select .glass-pick .glass-trigger {width:69px; font-size:13px}
+  body .hero .glass-pick .glass-trigger {min-width:69px; padding-left:8px; padding-right:22px; font-size:12px}
+  body .glass-pick[data-kind=grange] .glass-trigger {font-size:13px; padding-left:12px; padding-right:31px}
+}
+@media (max-width:355px) {
+  body .rate-select .glass-pick .glass-trigger {width:62px;padding:0 15px 0 2px}
+  .rate-select .glass-trigger::after {right:5px;width:5px;height:5px}
+}
+
+.glass-menu {
+  position:fixed; inset:auto; margin:0; padding:7px 3px; box-sizing:border-box;
+  max-width:calc(100vw - 24px); overflow:hidden;
+  border:1px solid #ffffffde; border-radius:24px;
+  color:var(--ink); font-size:14px; font-weight:500; line-height:1.38;
+  font-variant-numeric:tabular-nums; text-align:left; user-select:none; -webkit-user-select:none;
+  background:radial-gradient(105% 60% at 0 0,#d3faffba,transparent),
+    linear-gradient(147deg,#ffffffba,#f5f8ff69 44%,#dbd5ffb3),#f7f9ff45;
+  -webkit-backdrop-filter:var(--frost); backdrop-filter:var(--frost);
+  box-shadow:var(--glass-edge),0 2px 8px #2c30761c,0 16px 38px -7px #20286542,0 0 0 1px #596ecb16;
+}
+/* WebKit can paint top-layer content without filtering the backdrop. */
+@supports (-webkit-backdrop-filter:blur(1px)) {
+  .glass-menu {background-color:#f6f7fffa}
+}
+.glass-scroll {
+  padding:2px 5px; max-height:min(382px,calc(var(--room,100vh) - 16px)); box-sizing:border-box;
+  overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; border-radius:17px;
+}
+.glass-scroll,dialog .dbody:has(#grange) {scrollbar-width:thin; scrollbar-color:#7065b348 transparent}
+@supports selector(::-webkit-scrollbar) {
+  :is(.glass-scroll,dialog .dbody:has(#grange)) {scrollbar-width:auto; scrollbar-color:auto}
+  :is(.glass-scroll,dialog .dbody:has(#grange))::-webkit-scrollbar {width:6px; background:transparent}
+  :is(.glass-scroll,dialog .dbody:has(#grange))::-webkit-scrollbar-thumb {
+    background:linear-gradient(#8d84de70,#7266c066) padding-box; border:1px solid transparent; border-radius:12px;
+  }
+}
+.glass-items {position:relative; isolation:isolate}
+.glass-items::before {
+  content:""; position:absolute; pointer-events:none; z-index:-1; inset:0 0 auto;
+  height:var(--pick-h); transform:translateY(var(--pick-y)); border-radius:16px;
+  background:linear-gradient(145deg,#ffffffba,#c4bfffad 64%,#c6e8ff8c),#c5c2ff52;
+  box-shadow:var(--soft-edge),0 2px 9px #5448c71a,0 0 0 1px #7f74cf24;
+}
+.glass-menu [role=option] {
+  display:flex; align-items:center; min-height:42px; padding:8px 34px 8px 14px;
+  position:relative; cursor:pointer; overflow-wrap:anywhere;
+}
+.glass-menu [aria-selected=true] {color:#4528c1; font-weight:700}
+.glass-menu [aria-selected=true]::after {
+  content:""; position:absolute; right:15px; width:6px; height:12px; margin-top:-3px;
+  border:solid currentColor; border-width:0 2.2px 2.2px 0; transform:rotate(45deg);
+}
+.glass-group {padding:10px 14px 5px; font-size:12px; font-weight:650; color:var(--sub)}
+@media (prefers-reduced-motion:no-preference) {
+  .glass-trigger::after {transition:transform .22s}
+  .glass-menu:popover-open {animation:lg-unfold .22s cubic-bezier(.2,.82,.22,1)}
+  .glass-items::before {transition:transform .22s cubic-bezier(.23,.82,.27,1),height .2s}
+  @keyframes lg-unfold {from {opacity:0; scale:.94} to {opacity:1; scale:1}}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+  .glass-menu {background:white; border-color:currentColor}
+  .glass-items::before {background:#e8e5ff; outline:1px solid var(--purple)}
 }
 
 /* A narrow moving reflection sits above each physical edge, not its text. */

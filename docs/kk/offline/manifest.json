@@ -1,12 +1,12 @@
 {
-  "size": 17230530,
-  "sha256": "146ff9e2027bc78ff857d3b69abe034192643e39e609c5e127142257f3126ebc",
+  "size": 17245629,
+  "sha256": "fa1c3208999e4836ff488e06a98d2dfba77b5395d828009c69467fc993613710",
   "index": "audio-45a73d75e29f5f1e.json",
   "blocks": [
     [
-      "afdedade00fcf9785b94c24acd6e85ca50e9d02df5292fd017777c8c6dab1483",
-      177289,
-      55313
+      "09c0250aa9c4a17000711a7901cdd5c1097443cc14415e71e5e2663d670462ea",
+      192388,
+      59163
     ],
     [
       "5354f14c736088fa5ba956cfb72f4b3b73663ab914032516d43e74f7ae16ad80",
@@ -40,15 +40,15 @@
     ]
   ],
   "shell": {
-    "index.html": "652e0f288a7bef54b539082c687fe0e95bba09268c7d3a7fac9eb1d8cba9dde1",
+    "index.html": "0d568c54cdfee096d68768423b37d2f083564174fda4e3b82ca4ec6d8de325ed",
     "study.js": "6e6c7ed7e25d04e3cafa9e4c2907483d38f7a1eea7088c1a4155da1761687b4d",
     "sync.css": "4342f82462f93b75dbf21ada7c44addfd7854755a1cc889b55685529cc658bcf",
-    "glass.css": "81afcc926cf235fcfec67641783e3a21182286476315b3a7f8cb2a1ca24b0b22",
-    "glass.js": "2f28af7f012c5fc275ecf6c749a8658f98e90b4f5b08ba1fc3d5ca5f394bf4d8",
+    "glass.css": "6691d709d1e8c6422a8325c7533ccf94bdec03ef0cc46512bbaf1b5b975da6e7",
+    "glass.js": "5d482ac368bc26f05d276386654fde9eca4458a752f84d04b860155b687063ba",
     "icon.svg": "1eb8b43fb0d82a3dd7cf08aef341715dac4ff029fd6c4203395bf5db54fbb393",
     "sounds.svg": "36bd0484ec353f21f1fba210bf0564539638f22b388359ce360eb55af093cdcc",
     "words.svg": "590e28e8629fa88eb1a6b3f76231df8fe130096551856f95c275f0fe87fcbde1",
-    "kk/index.html": "9d5f1c1669b9c4861eeb69e57717be9b3401cc4987815eaecde3e0c35656ecb7"
+    "kk/index.html": "2bbcf500ce18d775b13316e5dd489dcbc149ae482905c13679dbd78e595e32e4"
   },
-  "version": "71e84f7fd42ca834"
+  "version": "3980b13cf57c07ae"
 }

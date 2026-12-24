@@ -1,12 +1,12 @@
 {
-  "size": 228545650,
-  "sha256": "d9ae8b907e079f1f97a8e65645439663aa31bfb5a3630582b4d3455dd3a6da5b",
+  "size": 228560749,
+  "sha256": "3f30a7acb288b84ccc3d6d0038903937e54552392c2245509ffe4657151a11b8",
   "index": "audio-9a8d400a8aff2684.json",
   "blocks": [
     [
-      "4c22fbbc8a0a19a996db4d4d15a624a4aa48ba17f83ce81538f36582f7b6f62c",
-      2927951,
-      1052989
+      "ce2a1fb907b1d709f1d590d7d2a3ce75ea10a3a0aa14917d8b5a8d04a2062245",
+      2943050,
+      1057478
     ],
     [
       "bc7cbe4cc6cb8ee6cac7e2dcd36a0605bad17e077a4a01c84d4eb0194c0fe811",
@@ -285,15 +285,15 @@
     ]
   ],
   "shell": {
-    "index.html": "652e0f288a7bef54b539082c687fe0e95bba09268c7d3a7fac9eb1d8cba9dde1",
+    "index.html": "0d568c54cdfee096d68768423b37d2f083564174fda4e3b82ca4ec6d8de325ed",
     "study.js": "6e6c7ed7e25d04e3cafa9e4c2907483d38f7a1eea7088c1a4155da1761687b4d",
     "sync.css": "4342f82462f93b75dbf21ada7c44addfd7854755a1cc889b55685529cc658bcf",
-    "glass.css": "81afcc926cf235fcfec67641783e3a21182286476315b3a7f8cb2a1ca24b0b22",
-    "glass.js": "2f28af7f012c5fc275ecf6c749a8658f98e90b4f5b08ba1fc3d5ca5f394bf4d8",
+    "glass.css": "6691d709d1e8c6422a8325c7533ccf94bdec03ef0cc46512bbaf1b5b975da6e7",
+    "glass.js": "5d482ac368bc26f05d276386654fde9eca4458a752f84d04b860155b687063ba",
     "icon.svg": "1eb8b43fb0d82a3dd7cf08aef341715dac4ff029fd6c4203395bf5db54fbb393",
     "sounds.svg": "36bd0484ec353f21f1fba210bf0564539638f22b388359ce360eb55af093cdcc",
     "words.svg": "590e28e8629fa88eb1a6b3f76231df8fe130096551856f95c275f0fe87fcbde1",
-    "words/index.html": "29b0c62df048cb69c74a74a8d30c2c895aaacd64a4ff98f83f700c3b4d706ba3",
+    "words/index.html": "2523a52a0e265c2e51db41bc755fb2c47f831ea3ab042f4df651ada42214b97d",
     "words/compare.css": "8634d165ff58eca0e554089cae58f9d1eeecc986c0f285c408d0c17609017aa1",
     "words/compare.js": "474f2ef97a24fb4921994b37ddcabd3dd217a4d4ab4ab491fc0a47e63a617b48",
     "words/contrasts.js": "926614d9f8ec2c5de178b41e3f6a3323899204a46288abec0443be5e12b1d820",
@@ -307,5 +307,5 @@
     "words/ratings.js": "3aa8400d75148139ef61653c547867236085e6ea3f3e7723be922ceeb8bf9138",
     "words/sense-examples.js": "9d75cdf7a5966003e1b7e108e62b9e615cc60fbfea38ccbd0180440caac0ee92"
   },
-  "version": "064b2fc5fd5b3209"
+  "version": "1e6a8aba1fd0f6d8"
 }

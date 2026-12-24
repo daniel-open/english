@@ -51,7 +51,188 @@
     lens('.tile','tile',18,10,26);
   }
 
+  // Keep the lessons' selects as the source of truth. A top-layer listbox
+  // also works inside the scrollable group and recording dialogs.
+  function glassMenus() {
+    if (!HTMLElement.prototype.showPopover || !document.querySelector('#modal')) return;
+    const controls = 'select:is(#grange,#speed,#sentenceSpeed,#usage-speed,#chooseRef,[data-rate])';
+    let active;
+
+    function sync(select) {
+      const button = select.previousElementSibling;
+      const label = select.selectedOptions[0]?.label || '';
+      if (button.textContent !== label) button.textContent = label;
+      if (button.disabled !== select.disabled) button.disabled = select.disabled;
+      if (select.disabled && active?.select === select) close();
+    }
+
+    function enhance(select) {
+      if (select.parentElement.classList.contains('glass-pick')) return;
+      const wrap = document.createElement('span'), button = document.createElement('button');
+      wrap.className = 'glass-pick';
+      wrap.dataset.kind = select.id || 'kk-rate';
+      button.type = 'button';
+      button.className = 'glass-trigger';
+      button.setAttribute('role','combobox');
+      button.setAttribute('aria-label',select.getAttribute('aria-label'));
+      button.setAttribute('aria-expanded','false');
+      if (select.title) button.title = select.title;
+      if (select.id) {
+        button.id = select.id+'-trigger';
+        for (const label of Array.from(select.labels)) {
+          if (label.htmlFor === select.id) label.htmlFor = button.id;
+        }
+      }
+      select.before(wrap);
+      wrap.append(button,select);
+      select.tabIndex = -1;
+      select.setAttribute('aria-hidden','true');
+      sync(select);
+      button.addEventListener('click',()=> active?.select === select ? close() : open(select,button));
+    }
+
+    function close() {
+      if (!active) return;
+      const {menu,button} = active;
+      active = null;
+      button.setAttribute('aria-expanded','false');
+      button.removeAttribute('aria-activedescendant');
+      button.removeAttribute('aria-controls');
+      menu.remove();
+    }
+
+    function open(select,button) {
+      close();
+      button.focus({preventScroll:true});
+      const menu = document.createElement('div'), items = document.createElement('div');
+      const scroll = document.createElement('div');
+      menu.id = 'glass-options';
+      menu.className = 'glass-menu';
+      menu.popover = 'manual';
+      menu.dataset.kind = button.parentElement.dataset.kind;
+      menu.setAttribute('role','listbox');
+      menu.setAttribute('aria-label',button.getAttribute('aria-label'));
+      items.className = 'glass-items';
+      scroll.className = 'glass-scroll';
+      scroll.append(items);
+      menu.append(scroll);
+      let group;
+      const rows = Array.from(select.options, option => {
+        if (option.parentElement.tagName === 'OPTGROUP' && group !== option.parentElement) {
+          group = option.parentElement;
+          const title = document.createElement('div');
+          title.className = 'glass-group';
+          title.textContent = group.label;
+          items.append(title);
+        }
+        const row = document.createElement('div');
+        row.id = 'glass-option-'+option.index;
+        row.setAttribute('role','option');
+        row.setAttribute('aria-selected',String(option.selected));
+        row.textContent = option.label;
+        row.addEventListener('pointermove',e=>{ if (e.pointerType === 'mouse') mark(option.index); });
+        row.addEventListener('click',()=>choose(option.index));
+        items.append(row);
+        return row;
+      });
+      (select.closest('dialog') || document.body).append(menu);
+      menu.showPopover();
+      button.setAttribute('aria-controls',menu.id);
+      button.setAttribute('aria-expanded','true');
+      const r = button.getBoundingClientRect();
+      const below = innerHeight-r.bottom-20, above = r.top-20;
+      menu.style.width = Math.max(r.width,select.id==='grange' ? 196 : select.id==='chooseRef' ? 260 : 124)+'px';
+      const up = menu.offsetHeight > below && above > below;
+      menu.style.setProperty('--room',(up ? above : below)+'px');
+      menu.style.left = Math.max(12,Math.min(r.left,innerWidth-menu.offsetWidth-12))+'px';
+      menu.style.top = (up ? r.top-8-menu.offsetHeight : r.bottom+8)+'px';
+      menu.style.transformOrigin = up ? 'bottom' : 'top';
+
+      let index;
+      function mark(i) {
+        if (index === i) return;
+        index = i;
+        const row = rows[i];
+        button.setAttribute('aria-activedescendant',row.id);
+        items.style.setProperty('--pick-y',row.offsetTop+'px');
+        items.style.setProperty('--pick-h',row.offsetHeight+'px');
+      }
+      function choose(i) {
+        close();
+        if (select.selectedIndex === i) return;
+        select.selectedIndex = i;
+        select.dispatchEvent(new Event('input',{bubbles:true}));
+        select.dispatchEvent(new Event('change',{bubbles:true}));
+        // Choosing a range rebuilds the entire dialog, including the button.
+        if (!button.isConnected) queueMicrotask(()=>document.getElementById(button.id)?.focus({preventScroll:true}));
+      }
+      function keydown(key) {
+        if (key === 'Escape') return close();
+        if (key === ' ' || key === 'Enter') return choose(index);
+        const step = Math.max(1,Math.floor(scroll.clientHeight/rows[index].offsetHeight)-1);
+        const next = {Home:0,End:rows.length-1,ArrowDown:index+1,ArrowUp:index-1,PageUp:index-step,PageDown:index+step}[key];
+        if (next === undefined) return;
+        mark(Math.max(0,Math.min(next,rows.length-1)));
+        const row = rows[index], top = row.offsetTop, end = top+row.offsetHeight+4;
+        if (top < scroll.scrollTop) scroll.scrollTop = top;
+        else if (end > scroll.scrollTop+scroll.clientHeight) scroll.scrollTop = end-scroll.clientHeight;
+      }
+      active = {select,button,menu,keydown,top:r.top};
+      mark(select.selectedIndex);
+      scroll.scrollTop = rows[index].offsetTop + (rows[index].offsetHeight-scroll.clientHeight)/2 + 2;
+      items.addEventListener('mousedown',e=>e.preventDefault());
+      menu.addEventListener('pointerleave',e=>{ if (e.pointerType === 'mouse') mark(select.selectedIndex); });
+    }
+
+    // Both courses redraw controls as the learner changes cards. The two
+    // sentence-rate controls can also change each other programmatically.
+    document.querySelectorAll(controls).forEach(enhance);
+    new MutationObserver(records=>{
+      if (active && !active.select.isConnected) close();
+      for (const record of records) {
+        if (record.type === 'attributes' && record.target.matches(controls)) sync(record.target);
+        for (const el of record.addedNodes) {
+          if (el.nodeType !== 1 || !el.isConnected) continue;
+          if (el.matches(controls)) enhance(el);
+          else el.querySelectorAll(controls).forEach(enhance);
+        }
+      }
+    }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+    const refresh = ()=>document.querySelectorAll('.glass-pick > select').forEach(sync);
+    document.addEventListener('change',e=>{ if (e.target.matches(controls)) queueMicrotask(refresh); });
+    document.addEventListener('click',e=>{
+      if (e.target.closest('[data-x=slower],[data-x=faster],[data-x=preset]')) queueMicrotask(refresh);
+    });
+    document.addEventListener('keydown',e=>{
+      const button = e.target.closest?.('.glass-trigger');
+      if (!active && !button) return;
+      if (e.metaKey || e.ctrlKey || e.isComposing) return;
+      if (!active && (e.key === 'Escape' || e.key === 'Tab')) return;
+      e.stopPropagation();
+      if (e.key === 'Tab') return close();
+      if (!active && ![' ','Enter','ArrowDown','ArrowUp','Home','End'].includes(e.key)) return;
+      e.preventDefault();
+      if (active) active.keydown(e.key);
+      else {
+        open(button.nextElementSibling,button);
+        if (e.key === 'Home' || e.key === 'End') active.keydown(e.key);
+      }
+    },true);
+    const outside = e=>{
+      if (active && !active.menu.contains(e.target) && !active.button.contains(e.target)) close();
+    };
+    document.addEventListener('pointerdown',outside,true);
+    document.addEventListener('focusin',outside,true);
+    document.addEventListener('scroll',e=>{
+      if (active && !active.menu.contains(e.target) &&
+          Math.abs(active.button.getBoundingClientRect().top-active.top)>1) close();
+    },true);
+    window.addEventListener('resize',close);
+    window.addEventListener('blur',close);
+  }
+
   function mount() {
+    glassMenus();
     const sky = document.createElement('div');
     sky.className = 'liquid-sky';
     sky.setAttribute('aria-hidden','true');
